@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NRP IT · kolokvij</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prijazen učitelj, igriv a jasen – kot učna aplikacija v slogu Duolinga.
+   IDEA: vijugasta pot lekcij (enote) in delovni zvezek s točkovnikom.
+   PICTURE: pot z zaobljenimi gumbi s 3D robom; v lekcijah interaktivni prikazi, ki delujejo.
+   COLOUR and TYPE: kobaltno modra, oranžna za poudarke, rdeča za kritično pot; Nunito.
+   LAYOUT: en pogled naenkrat, spodnja navigacija, ozek stolpec za branje. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f6fb,#0c1224);--bar:light-dark(#ffffff,#121a33);--surface:light-dark(#ffffff,#162042);--ink:light-dark(#141a33,#e9edff);--muted:light-dark(#5b6283,#a3acd0);--line:light-dark(#e1e5f2,#26315a);
+  --blue:#1f5eff;--blue-d:#1544c2;--blue-l:light-dark(#e6eeff,#1c2b5e);
+  --orange:#ff8a00;--orange-d:#cc6d00;--orange-l:light-dark(#fff1de,#3a2a12);
+  --ok:#12a874;--ok-d:#0b8058;--ok-l:light-dark(#dcf6ec,#103a2c);
+  --bad:#e5384f;--bad-d:#b4233a;--bad-l:light-dark(#ffe5e9,#41161f);
+  --mid:#f0a500;--mid-l:light-dark(#fff4d6,#3b3013);
+  --grey:light-dark(#e9ecf5,#232d52);--grey-d:light-dark(#cdd3e6,#34406c);
+  --u0:#1f5eff;--u0d:#1544c2;--u1:#ff8a00;--u1d:#cc6d00;--u2:#0ea5a0;--u2d:#0a7b77;--u3:#e8467c;--u3d:#b82e5d;--u4:#5b6cff;--u4d:#3f4fd6;
+  --r:18px;--f:"Nunito","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--f);overflow-x:clip;padding-bottom:84px}
+a{color:var(--blue)}
+h1,h2,h3,h4,h5{line-height:1.12;text-wrap:balance;margin:0 0 .5em;font-weight:900}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.6vw,34px)}h3{font-size:24px}h4{font-size:19px;margin-top:1.6em}h5{font-size:16px;margin:1em 0 .4em}
+p{margin:0 0 .9em}ul,ol{padding-left:1.3em;margin:0 0 1em}li{margin:.2em 0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}.wrap.narrow{max-width:780px}
+.small{font-size:14px;color:var(--muted)}
+.eyebrow{display:block;font-size:13px;font-weight:800;color:var(--blue);margin-bottom:6px}
+svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:var(--bar);border-bottom:2px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);flex:1}
+.brand b{display:block;font-size:16px;font-weight:900}.brand em{display:block;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:900;box-shadow:0 3px 0 var(--blue-d);flex:none}
+.tlink{font-weight:800;text-decoration:none;padding:8px 12px;border-radius:12px;border:2px solid var(--line);color:var(--ink);font-size:14px}
+.xp{display:flex;gap:4px;align-items:center;font-weight:900;color:var(--orange);background:var(--orange-l);padding:6px 10px;border-radius:12px}
+.xp svg{width:18px;height:18px;fill:var(--orange);stroke:var(--orange)}
+@media(max-width:520px){.brand em{display:none}.tlink{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:800 16px var(--f);color:#fff;background:var(--blue);border:0;border-radius:14px;padding:12px 20px;min-height:46px;box-shadow:0 4px 0 var(--blue-d);cursor:pointer;text-decoration:none;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-d)}
+.btn.big{font-size:18px;padding:14px 30px}
+.btn.sm{font-size:15px;padding:8px 14px;min-height:40px}
+.btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn:disabled{background:var(--grey);color:var(--muted);box-shadow:0 3px 0 var(--grey-d);cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--blue);color:#fff;padding:clamp(28px,5vw,56px) 0;margin-bottom:24px}
+.hero .eyebrow{color:#cfdcff}.hero p{max-width:56ch;color:#e6ecff}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}.pills span{background:rgba(255,255,255,.16);padding:5px 12px;border-radius:99px;font-weight:800;font-size:14px}
+.hero .btn{background:#fff;color:var(--blue);box-shadow:0 4px 0 #9db6ff}
+.hcta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.hcta .small{color:#dbe4ff}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;background:conic-gradient(var(--orange) calc(var(--p)*1%),rgba(255,255,255,.18) 0);display:grid;place-content:center;text-align:center;position:relative}
+.ring::before{content:"";position:absolute;inset:16px;border-radius:50%;background:var(--blue)}
+.ring b,.ring span{position:relative}.ring b{font-size:36px;font-weight:900;line-height:1}.ring span{font-size:14px;color:#dbe4ff}
+@media(max-width:600px){.hgrid{grid-template-columns:1fr}.ringbox{display:none}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.stats div{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stats b{display:block;font-size:24px;font-weight:900}.stats span{font-size:13px;color:var(--muted)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* path */
+.unit{margin-bottom:28px}
+.unit header{display:flex;gap:12px;justify-content:space-between;align-items:center;background:var(--uc);color:#fff;border-radius:var(--r);padding:16px 20px;box-shadow:0 4px 0 var(--ud)}
+.unit header .eyebrow{color:rgba(255,255,255,.8)}.unit header h3{margin:0 0 2px;font-size:22px}.unit header p{margin:0;font-size:14.5px;opacity:.9}
+.ucount{background:rgba(255,255,255,.2);border-radius:12px;padding:6px 10px;font-weight:900;flex:none}
+.u0{--uc:var(--u0);--ud:var(--u0d)}.u1{--uc:var(--u1);--ud:var(--u1d)}.u2{--uc:var(--u2);--ud:var(--u2d)}.u3{--uc:var(--u3);--ud:var(--u3d)}.u4{--uc:var(--u4);--ud:var(--u4d)}
+.practice{--uc:#2b3358;--ud:#161c36}
+.nodes{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 0 8px}
+.node{position:relative;display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);transform:translateX(var(--x));width:min(360px,88vw)}
+.node .dot{width:68px;height:62px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--grey);color:var(--muted);box-shadow:0 6px 0 var(--grey-d);font-weight:900;font-size:22px;transition:transform .1s}
+.node .dot svg{width:30px;height:30px}
+.node:hover .dot{transform:translateY(-2px)}
+.node.done .dot,.node.cur .dot{background:var(--uc);color:#fff;box-shadow:0 6px 0 var(--ud)}
+.node.done .dot svg{stroke-width:3.4}
+.node.cur .dot{outline:5px solid color-mix(in srgb,var(--uc) 30%,transparent);outline-offset:4px}
+.nl b{display:block;font-size:16px;line-height:1.2}.nl em{font-style:normal;font-size:13px;color:var(--muted)}
+.bub{position:absolute;left:4px;top:-30px;background:var(--surface);color:var(--uc);border:2px solid var(--line);font-weight:900;font-size:13px;padding:2px 10px;border-radius:10px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@media(max-width:520px){.node{transform:translateX(calc(var(--x)*.45))}}
+.plinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;padding-top:16px}
+.plinks a{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;text-decoration:none;color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.plinks b{display:block;font-size:17px}.plinks span{font-size:14px;color:var(--muted)}
+
+/* lesson */
+.lbar{position:sticky;top:60px;z-index:15;background:var(--bg);border-bottom:2px solid var(--line)}
+.lbar .wrap{display:flex;gap:10px;align-items:center;height:52px;font-weight:900}
+.iconbtn{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--ink)}.iconbtn svg{width:24px;height:24px}
+.prog{height:6px;background:var(--grey)}.prog span{display:block;height:100%;width:0;background:var(--ok);border-radius:0 6px 6px 0}
+#lBody{padding-top:24px}
+.lesson h3{font-size:clamp(28px,4vw,36px)}
+.simple,.analogy,.tip,.warn{border-radius:var(--r);padding:16px 18px;margin:0 0 18px}
+.simple{background:var(--blue-l);border-left:6px solid var(--blue)}
+.analogy{background:var(--orange-l);border-left:6px solid var(--orange)}
+.analogy::before{content:"Primerjava iz življenja";display:block;font-weight:900;font-size:13px;color:var(--orange-d);margin-bottom:4px}
+.tip{background:var(--ok-l);border-left:6px solid var(--ok)}.warn{background:var(--bad-l);border-left:6px solid var(--bad)}
+.simple p:last-child,.analogy p:last-child{margin:0}
+blockquote{margin:0 0 14px;padding:14px 18px;border-radius:14px;background:var(--surface);border:2px dashed var(--grey-d);font-weight:700}
+.grid2,.grid3{display:grid;gap:12px;margin:0 0 18px}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:2px solid var(--line);border-top:5px solid var(--blue);border-radius:14px;padding:14px}
+.card.c2{border-top-color:var(--ok)}.card.c3{border-top-color:var(--bad)}
+.card .h{display:block;margin-bottom:4px}.card ol,.card ul{margin:0;font-size:15px}
+.tblwrap{overflow-x:auto;margin:0 0 18px;border:2px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--grey);font-weight:800;font-size:14px}tr:last-child td{border-bottom:0}
+.crrow td{background:var(--bad-l)}
+.persona{display:flex;gap:16px;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 18px}
+.pav{width:64px;height:64px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:900;font-size:28px;flex:none}
+.persona ul{margin:8px 0 0;font-size:15px}
+.rules li{margin:.4em 0}
+.steps5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.steps5 div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px;font-size:14px}.steps5 b{display:block;color:var(--blue);margin-bottom:4px}
+@media(max-width:700px){.steps5{grid-template-columns:1fr}}
+.swotgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.sw{border-radius:14px;padding:14px;font-size:15px;color:#fff}.sw b{display:block}.sw.s{background:var(--ok)}.sw.w{background:var(--bad)}.sw.o{background:var(--blue)}.sw.t{background:var(--orange-d)}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.lv{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:800;font-size:13px;white-space:nowrap}
+.lv.lo{background:var(--ok-l);color:var(--ok-d)}.lv.mid{background:var(--mid-l);color:#9a6a00}.lv.hi{background:var(--bad-l);color:var(--bad-d)}
+.okt{color:var(--ok-d)}.badt{color:var(--bad-d)}.midt{color:#9a6a00}
+:root:not([data-theme=light]) .okt{color:light-dark(var(--ok-d),#5fe0b0)}:root:not([data-theme=light]) .badt{color:light-dark(var(--bad-d),#ff8a9b)}
+
+/* widgets */
+.widget{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 20px;box-shadow:0 4px 0 var(--line)}
+.wh{font-weight:900;font-size:13px;color:var(--muted);margin-bottom:10px}
+.sitem{font-size:19px;font-weight:800;padding:16px;background:var(--bg);border-radius:14px;margin-bottom:12px}
+.sbtns,.opts{display:grid;gap:8px}.sbtns{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opt{font:700 16px var(--f);text-align:left;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px;box-shadow:0 3px 0 var(--line);cursor:pointer}
+.opt.sel{border-color:var(--blue);background:var(--blue-l);box-shadow:0 3px 0 var(--blue)}
+.opt.good{border-color:var(--ok);background:var(--ok-l);box-shadow:0 3px 0 var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-l);box-shadow:0 3px 0 var(--bad)}
+.opt.dim{opacity:.75}
+.why{display:block;font-weight:600;font-size:14px;color:var(--muted);margin-top:4px}
+.sfb{margin-top:12px}.sres{font-size:20px;margin-bottom:10px}
+.oseq{margin:0 0 10px}.oseq span{color:var(--muted);font-size:14.5px}
+.ochips,.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:800 15px var(--f);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:99px;padding:8px 14px;min-height:42px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 3px 0 var(--blue-d)}
+.chip.sm{min-height:34px;padding:4px 12px;font-size:13px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.seg{display:flex;gap:4px;background:var(--grey);border-radius:14px;padding:4px;margin-bottom:14px;flex-wrap:wrap}
+.seg button{flex:1;font:800 15px var(--f);border:0;background:none;color:var(--muted);border-radius:10px;padding:8px 10px;min-height:40px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 2px 0 var(--grey-d)}
+.wrapseg button{flex:1 1 auto}
+.exbar{display:flex;border-radius:12px;overflow:hidden;gap:3px;margin-bottom:4px}
+.exbar div{color:#fff;padding:10px;font-weight:800;display:flex;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}
+.exbar.sub div{padding:6px 8px;font-size:12.5px;justify-content:center}
+.xa{background:var(--u4)}.xb{background:var(--orange)}.xc{background:var(--u3)}.xn{background:var(--grey)}
+.pass{position:relative;height:30px}.pass span{position:absolute;top:0;width:3px;height:12px;background:var(--ink)}.pass em{position:absolute;top:12px;transform:translateX(-50%);font-style:normal;font-size:13px;font-weight:800;white-space:nowrap}
+.fid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:560px){.fid{grid-template-columns:1fr}}
+.ph{height:250px;border-radius:22px;border:3px solid var(--ink);padding:18px 14px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
+.ph i{display:block;height:12px;border-radius:6px;background:var(--grey-d)}.ph i.box{height:70px}.ph i.btnx{height:34px;margin-top:auto}
+.ph.sk{border-style:dashed;transform:rotate(-1deg)}.ph.sk i{background:none;border:2px solid var(--muted);font-style:normal;font-size:13px;color:var(--muted);height:auto;min-height:14px;text-align:center}
+.ph.pr,.ph.cd{font-size:14px}.ph .inp{border:2px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--muted)}
+.ph .row{display:flex;flex-direction:column;background:var(--bg);border-radius:10px;padding:6px 10px}.ph .row em{font-style:normal;color:var(--blue);font-weight:800}.ph .row em.g{color:var(--ok)}
+.ph .cta{margin-top:auto;background:var(--blue);color:#fff;text-align:center;border-radius:10px;padding:8px;font-weight:800;box-shadow:0 3px 0 var(--blue-d)}
+.ph.cd{border-color:var(--blue)}
+.meter{height:12px;background:var(--grey);border-radius:6px;overflow:hidden}.meter span{display:block;height:100%;background:var(--orange);border-radius:6px;transition:width .3s}
+.tl{display:flex;gap:3px;align-items:center;margin-bottom:8px}
+.tl span{padding:10px 4px;text-align:center;font-weight:800;font-size:13px;color:#fff;border-radius:8px;white-space:nowrap;overflow:hidden}
+.tl .w{background:var(--u4)}.tl .a{background:var(--u2)}
+.tl .eye{flex:none;width:18px;height:18px;padding:0;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px var(--orange-l)}
+.kb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.kb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kcol{background:var(--bg);border-radius:14px;padding:8px;min-height:130px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.kcol.full{border-color:var(--orange)}.kcol>b{font-size:14px}.kcol em{font-style:normal;color:var(--orange-d)}
+.kcard{font:700 14px var(--f);text-align:left;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;min-height:40px}
+.story{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-weight:800;margin-bottom:12px}
+select,input.ans,textarea,.est input{font:600 16px var(--f);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px}
+select{max-width:100%}
+textarea{width:100%;resize:vertical;margin:6px 0 10px}
+.sout{font-size:18px}
+.crit{display:grid;gap:6px;margin-bottom:10px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;border:2px solid var(--line);cursor:pointer;font-size:15px}
+.ck input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.ck em{margin-left:auto;font-style:normal;font-weight:800;color:var(--muted);white-space:nowrap}
+.ck.good{border-color:var(--ok);background:var(--ok-l)}.ck.bad{border-color:var(--bad);background:var(--bad-l)}.ck.miss{border-style:dashed;border-color:var(--ok)}
+.est{display:grid;gap:8px;margin-bottom:12px}.est.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.est.two{grid-template-columns:1fr}}
+.est label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}.est label span{flex:1}.est input{width:96px;text-align:right}
+.big{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;background:var(--blue-l);border-radius:14px;padding:14px}.big b{font-size:26px;font-weight:900;color:var(--blue)}
+:root:not([data-theme=light]) .big b{color:light-dark(var(--blue),#8fb0ff)}
+.gedit{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.gedit>div{background:var(--bg);border-radius:12px;padding:8px 10px;font-size:13.5px;display:flex;flex-direction:column}
+.gedit>div>b{font-size:16px}.gedit em{font-style:normal;color:var(--muted)}
+.pm{display:flex;align-items:center;gap:8px;margin-top:6px}.pm b{min-width:18px;text-align:center;font-size:17px}
+.pm button{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:900 18px var(--f);cursor:pointer}
+.gch{--n:16;margin:6px 0 4px;overflow-x:auto}
+.gr{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;min-width:calc(34px + var(--n)*22px)}
+.gr>b{font-size:14px}
+.gcells{display:grid;grid-template-columns:repeat(var(--n),minmax(18px,1fr));height:32px;align-items:center;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/calc(100%/var(--n)) 100%}
+.gh .gcells{height:22px;background:none}.gh .gcells span{text-align:center;font-size:11px;color:var(--muted);font-weight:800}
+.gbar{grid-row:1;height:22px;border-radius:6px;background:var(--blue);color:#fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center}
+.gbar.cr{background:var(--bad)}
+.gfl{grid-row:1;height:14px;border:2px dashed var(--muted);border-radius:6px;font-style:normal;font-size:10px;color:var(--muted);display:grid;place-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.lg{display:inline-block;width:20px;height:10px;border-radius:3px;background:var(--blue)}.lg.cr{background:var(--bad)}.lg.fl{background:none;border:2px dashed var(--muted)}
+.gsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.gsum div{background:var(--bg);border-radius:12px;padding:10px}.gsum span{display:block;font-size:12.5px;color:var(--muted)}.gsum b{font-size:17px}
+@media(max-width:600px){.gsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+details{margin:8px 0 12px}summary{cursor:pointer;font-weight:800;padding:6px 0}
+.nbig{display:flex;gap:12px;align-items:baseline}.nbig b{font-size:44px;font-weight:900;color:var(--blue);line-height:1}
+.nbars{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;height:120px;align-items:end;margin:12px 0 4px}
+.nb{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer}
+.nb i{display:block;width:100%;background:var(--grey-d);border-radius:4px 4px 0 0}.nb.on i{background:var(--orange)}.nb span{font-size:11px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
+.flop{border-top:6px solid var(--fc);padding-top:12px}
+.fhead b{font-size:22px;display:block}.fhead span{color:var(--muted)}
+.fstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.fstats div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}.fstats b{display:block;color:var(--fc);font-size:clamp(17px,3vw,24px);font-weight:900}.fstats span{font-size:13px;color:var(--muted)}
+.fwhy{list-style:none;padding:0}.fwhy li{background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fwhy em{font-style:normal;font-size:15px}
+.plan{padding-left:1.2em}.plan>li{margin-bottom:12px}.plan p,.plan ul{margin:4px 0 0;font-size:15px}
+.dtc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.dtn{font:800 15px var(--f);background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:46px;cursor:pointer;display:flex;gap:6px;align-items:center;box-shadow:0 3px 0 var(--line)}
+.dtn b{width:24px;height:24px;border-radius:50%;background:var(--grey);display:grid;place-items:center;font-size:13px}
+.dtn.on{background:var(--u2);border-color:var(--u2);color:#fff;box-shadow:0 3px 0 var(--u2d)}.dtn.on b{background:rgba(255,255,255,.3)}
+.arr{color:var(--muted);font-weight:900}.loop{flex-basis:100%;font-size:13px;color:var(--muted);font-weight:700}
+.dtd{background:var(--bg);border-radius:14px;padding:12px 14px}.dtd p{margin:4px 0 0}
+.tri{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:600px){.tri{grid-template-columns:1fr}}
+.tri svg{width:100%;height:auto;stroke:none}.tri .tp{fill:var(--blue-l);stroke:var(--blue);stroke-width:3}
+.tri text{fill:var(--ink);font:800 14px var(--f);stroke:none}.tri .tq{fill:var(--muted);font-size:12px}
+.tctl label{display:block;font-weight:800;font-size:14px}.tmsg{font-weight:800;color:var(--blue)}
+.rmx{display:grid;grid-template-columns:24px repeat(5,minmax(0,1fr));gap:4px;max-width:420px;margin-bottom:12px}
+.ax{display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted)}
+.mc{aspect-ratio:1;border:0;border-radius:10px;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px;align-content:center;justify-content:center;font-family:var(--f);position:relative}
+.mc em{position:absolute;top:3px;left:6px;font-style:normal;font-size:11px;font-weight:800;opacity:.75}
+.mc.lo{background:var(--ok-l);color:var(--ok-d)}.mc.mid{background:var(--mid-l);color:#9a6a00}.mc.hi{background:var(--bad-l);color:var(--bad-d)}
+.mc b{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-size:13px}
+.mc.on{outline:3px solid var(--blue);outline-offset:1px}
+.rinfo{min-height:52px}
+.wts{display:grid;gap:6px}.wts label{font-weight:800;font-size:14px}.wts b{color:var(--blue)}
+.wres{display:grid;gap:8px;margin:6px 0}
+.wrow{display:grid;grid-template-columns:110px minmax(0,1fr) 56px;gap:4px 10px;align-items:center;background:var(--bg);border-radius:12px;padding:10px}
+.wrow .calc{grid-column:2/4;font-size:13px;color:var(--muted);order:3}.wrow .meter{grid-column:2}.wrow .tot{text-align:right;font-size:18px}
+.wrow.win{background:var(--ok-l)}.wrow.win .meter span{background:var(--ok)}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kgrid div{background:var(--blue-l);border-radius:12px;padding:10px}.kgrid span{display:block;font-size:13px;font-weight:800}.kgrid b{font-size:24px;font-weight:900}.kgrid em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+
+/* lesson foot / questions */
+.lfoot{border-top:2px dashed var(--line);margin-top:30px;padding:10px 0 30px}
+.lfoot>.btn.big{width:100%;margin:10px 0 16px}
+.lnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.lnav .btn{font-size:14px}
+.q{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.qs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.qtag{font-size:12px;font-weight:800;background:var(--grey);color:var(--muted);border-radius:99px;padding:2px 10px}.qtag.ok{background:var(--ok-l);color:var(--ok-d)}.qtag.no{background:var(--bad-l);color:var(--bad-d)}
+.qq{font-weight:800;font-size:17.5px;margin-bottom:4px}
+.q .opts{margin:10px 0 12px}
+.model{background:var(--ok-l);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:15.5px}
+.orub .ck{margin-bottom:6px}.osc{margin-top:8px;font-size:18px}
+.filters{margin-bottom:14px;display:grid;gap:10px}
+.vhead{padding:26px 0 10px}.vhead p{color:var(--muted)}
+.backlink{font-weight:800;text-decoration:none;display:inline-block;margin-bottom:10px}
+
+/* lab */
+.gens{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.gen{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;text-decoration:none;color:var(--ink);box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:4px}
+.gen b{font-size:18px}.gen span{font-size:14.5px;color:var(--muted)}.gen em{font-style:normal;font-size:13px;font-weight:800;color:var(--orange-d);margin-top:auto}
+.task{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:18px}
+.task p{line-height:2.1}
+input.ans{width:110px;text-align:right}input.ans.s{width:72px}input.ans.m{width:140px}
+input.ans.good,select.good{border-color:var(--ok);background:var(--ok-l)}input.ans.bad,select.bad{border-color:var(--bad);background:var(--bad-l)}
+.atbl{width:auto}.atbl td{padding:5px 10px}
+.pt{display:inline-block;font-size:12px;font-weight:800;background:var(--orange-l);color:var(--orange-d);border-radius:99px;padding:1px 8px;line-height:1.6}
+.tbtns{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.score{background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:12px}.score b{font-size:22px}.score ul{margin:6px 0 0;font-size:15px}
+.tsol{border-top:2px dashed var(--line);padding-top:10px}
+.dgrid{--n:13;overflow-x:auto;margin-bottom:4px}
+.dr{display:grid;grid-template-columns:30px repeat(var(--n),minmax(26px,1fr));gap:2px;min-width:calc(30px + var(--n)*28px);margin-bottom:2px}
+.dr b{display:grid;place-items:center;font-size:14px}.dh span{text-align:center;font-size:11px;font-weight:800;color:var(--muted)}
+.dc{height:30px;border:1px solid var(--line);background:var(--bg);border-radius:4px;cursor:pointer;padding:0}
+.dc[data-s="1"]{background:var(--blue);border-color:var(--blue)}.dc[data-s="2"]{background:var(--bad);border-color:var(--bad)}
+.locked .dc{cursor:default}
+
+/* cards */
+.cprog{display:grid;gap:6px;margin-bottom:12px;font-weight:800;font-size:14px}
+.flip{display:grid;width:100%;min-height:260px;border:0;padding:0;background:none;cursor:pointer;perspective:1000px;font-family:var(--f);color:var(--ink)}
+.flip>span{grid-area:1/1;border-radius:22px;padding:26px;display:flex;flex-direction:column;justify-content:center;gap:10px;backface-visibility:hidden;transition:transform .45s;border:2px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.front{background:var(--surface)}.front b{font-size:clamp(24px,4vw,32px);font-weight:900}.front small{color:var(--muted)}
+.back{background:var(--blue);color:#fff;transform:rotateY(180deg);font-size:19px;font-weight:700;border-color:var(--blue-d)!important;box-shadow:0 6px 0 var(--blue-d)!important}
+.flip em{font-style:normal;font-size:13px;font-weight:800;opacity:.7}
+.flip.on .front{transform:rotateY(-180deg)}.flip.on .back{transform:rotateY(0)}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+
+/* sim */
+.simstart{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:20px}
+.simstart div{flex:1}.simstart span{display:block;color:var(--muted);font-size:14px}.simstart b{font-size:28px}
+.simbar{position:sticky;top:60px;z-index:14;display:flex;gap:12px;align-items:center;background:var(--bar);border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin:16px 0}
+.simbar b{font-size:24px;font-variant-numeric:tabular-nums}.simbar b.late{color:var(--bad)}.simbar span{flex:1;color:var(--muted);font-weight:800}
+.spart{margin:24px 0}.spart h3{display:flex;gap:10px;align-items:center}
+.sq{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.simfoot{text-align:center;margin:20px 0}
+.simres{border-radius:var(--r);padding:20px;margin:20px 0 30px;border:3px solid var(--line);background:var(--surface)}
+.simres>b{font-size:44px;font-weight:900;display:block;line-height:1}.simres>span{font-size:20px;font-weight:800}
+.simres.pos{border-color:var(--ok)}.simres.neg{border-color:var(--bad)}.simres .exbar{margin:14px 0}
+
+/* švinglci */
+.sv h3{margin-top:26px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fgrid div{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}.fgrid b{display:block;color:var(--blue)}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}}
+.tight li{margin:.45em 0}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.grid5 div{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px;font-size:14px}.grid5 b{display:block}
+@media(max-width:700px){.grid5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* nav */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:center;gap:4px;background:var(--bar);border-top:2px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav a{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-weight:800;font-size:12px;padding:6px 2px;border-radius:12px;min-height:52px}
+.bnav svg{width:24px;height:24px}.bnav a.on{color:var(--blue);background:var(--blue-l)}
+.toasts{position:fixed;top:70px;right:16px;z-index:40;display:grid;gap:6px}
+.toast{background:var(--orange);color:#fff;font-weight:900;padding:8px 14px;border-radius:12px;box-shadow:0 3px 0 var(--orange-d);animation:tin .25s}
+@keyframes tin{from{transform:translateY(-8px);opacity:0}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+<script>new MutationObserver(function(){document.querySelectorAll(".stack td:not([data-l])").forEach(function(c){var i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;var h=c.closest("table").rows[0].cells[i];c.dataset.l=h?h.textContent:""})}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body data-view="pot">
+<header class="topbar"><div class="wrap"><a class="brand" href="#pot"><span class="logo">IT</span><span><b>NRP IT · kolokvij</b><em>Načrtovanje in razvoj produktov IT</em></span></a><a class="tlink" href="#svinglci">Švinglci</a><span class="xp"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><b data-xp>0</b></span></div></header>
+
+<main>
+<section class="view" id="v-pot">
+  <div class="hero"><div class="wrap hgrid">
+    <div>
+      <span class="eyebrow">Višja strokovna šola · Načrtovanje in razvoj produktov IT</span>
+      <h1>Tvoja pot do kolokvija iz NRP IT</h1>
+      <p>Osem poglavij, razloženih preprosto, z interaktivnimi prikazi. Na koncu te čakajo vprašanja z razlago, generator računskih nalog in generalka na čas.</p>
+      <div class="pills"><span>90 minut</span><span>A 20 t · B 40 t · C 40 t</span><span>prag: 50 t</span></div>
+      <div class="hcta"><a class="btn big" id="startBtn" href="#l-start">Začni</a><span id="startSub" class="small"></span></div>
+    </div>
+    <div class="ringbox"><div class="ring" id="ring"><b id="ringN">0/23</b><span>lekcij</span></div></div>
+  </div></div>
+  <div class="wrap"><div class="stats" id="stats"></div><div id="path"></div></div>
+</section>
+
+<section class="view" id="v-lekcija" hidden>
+  <div class="lbar"><div class="wrap"><a class="iconbtn" href="#pot" aria-label="Nazaj na pot"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a><span id="lTitle"></span></div><div class="prog"><span id="lProg"></span></div></div>
+  <div class="wrap narrow" id="lBody"></div>
+</section>
+
+<section class="view" id="v-banka" hidden><div class="wrap narrow">
+  <div class="vhead"><h2>Vprašanja</h2><p>Vprašanja z izbiro (pri vsakem odgovoru razlaga, zakaj je pravilen ali napačen) in odprta vprašanja za del A s točkovnikom iz rešitev.</p></div>
+  <div id="bankF" class="filters"></div><div id="bankList"></div>
+</div></section>
+
+<section class="view" id="v-lab" hidden><div class="wrap narrow" id="labBox"></div></section>
+
+<section class="view" id="v-kartice" hidden><div class="wrap narrow">
+  <div class="vhead"><h2>Kartice</h2><p>Pojmi iz slovarčka in ključne številke. Tapni kartico, nato povej, ali znaš. Kartice, ki jih še ne znaš, pridejo prve.</p></div>
+  <div id="cardF" class="filters"></div><div id="cardBox"></div>
+</div></section>
+
+<section class="view" id="v-generalka" hidden><div class="wrap narrow" id="simBox"></div></section>
+
+<section class="view" id="v-svinglci" hidden><div class="wrap narrow sv">
+  <div class="vhead"><h2>Švinglci: vse na eni strani</h2><p>Zadnjo uro pred kolokvijem preberi to stran od vrha do dna.</p></div>
+  <h3>Formule za del B</h3>
+  <div class="fgrid">
+    <div><b>Začetek</b>max(konec predhodnikov), brez predhodnika 0</div>
+    <div><b>Konec</b>začetek + trajanje</div>
+    <div><b>Trajanje projekta</b>največji konec</div>
+    <div><b>Rezerva</b>najkasnejši začetek − začetek</div>
+    <div><b>Strošek dela</b>VSI delovni dnevi × h/dan × €/h</div>
+    <div><b>Ocena stroškov</b>ure × €/h + licence, gostovanje, domena</div>
+    <div><b>Tveganje</b>V × I · 1–4 nizko · 5–9 srednje · 10–25 visoko</div>
+    <div><b>Uteženo</b>Σ ocena × utež (uteži = 100 %)</div>
+    <div><b>Konverzija</b>dejanje ÷ obiskovalci × 100 %</div>
+    <div><b>Retencija</b>aktivni po N dneh ÷ novi × 100 %</div>
+    <div><b>DAU/MAU</b>dnevni ÷ mesečni aktivni × 100 %</div>
+    <div><b>NPS</b>% promotorjev (9–10) − % kritikov (0–6)</div>
+  </div>
+  <h3>Pari, ki jih vedno sprašujejo</h3>
+  <div class="tblwrap"><table class="stack"><thead><tr><th>Pojem</th><th>Pomen</th><th>Primer</th></tr></thead><tbody>
+    <tr><td><b>UX</b></td><td>doseže cilj hitro, brez zmede</td><td>pošiljka v dveh korakih</td></tr>
+    <tr><td><b>UI</b></td><td>videz: barve, pisave, gumbi</td><td>primarni gumb vedno oranžen</td></tr>
+    <tr><td><b>Verifikacija</b></td><td>naredili PRAV (zahteve, testni primeri)</td><td>iskanje vrne pravo pošiljko · Healthcare.gov</td></tr>
+    <tr><td><b>Validacija</b></td><td>naredili PRAVI produkt (test z uporabniki)</td><td>Mojca hitreje odgovori · Quibi</td></tr>
+    <tr><td><b>Funkcionalna</b></td><td>KAJ sistem naredi</td><td>učenec izbere malico</td></tr>
+    <tr><td><b>Nefunkcionalna</b></td><td>KAKO DOBRO (preverljivo!)</td><td>jedilnik v manj kot 2 s</td></tr>
+    <tr><td><b>MVP</b></td><td>najmanjša različica, ki reši problem (= Must)</td><td>iskanje po številki + zadnji status</td></tr>
+    <tr><td><b>Slap / agilno</b></td><td>stabilne zahteve / zahteve se oblikujejo</td><td>sistem po predpisu / nov produkt</td></tr>
+  </tbody></table></div>
+  <h3>Seznami</h3>
+  <ul class="tight">
+    <li><b>Hevristike:</b> vidnost stanja · jezik uporabnika · nadzor in razveljavitev · doslednost · preprečevanje napak · prepoznavanje namesto pomnjenja.</li>
+    <li><b>Zvestoba prototipa:</b> skica → wireframe → interaktivni prototip → koda (višje = dražje spreminjanje).</li>
+    <li><b>Dostopnost:</b> kontrast 4,5 : 1 · gumbi 44 px · oznake ob poljih · ne samo barva · ≤ 2 pisavi, ≥ 16 px · 3–5 barv, rdeča le za napake.</li>
+    <li><b>Scrum:</b> backlog → planiranje → sprint z dnevnim pregledom → pregled prirastka → retrospektiva. Vloge PO, SM, razvijalci.</li>
+    <li><b>Kanban:</b> neprekinjen tok, WIP omejen (sam: ≤ 2). <b>XP:</b> pari, avtomatski testi.</li>
+    <li><b>Zgodba:</b> Kot [vloga] želim [funkcija], da [korist] + preverljivi kriteriji sprejemljivosti.</li>
+    <li><b>MoSCoW:</b> Must · Should · Could · Won't. <b>Velikosti:</b> XS 1 · S 2–3 · M 4–6 · L 8–12 · XL &gt; 12 → razdeli.</li>
+    <li><b>Test uporabnosti:</b> naloga → glasno razmišljanje → ne pomagaj → meri → popravi. 1 = 31 %, 3 ≈ ⅔, 5 = večina.</li>
+    <li><b>Do produkta:</b> razvoj (Git) · varnost in GDPR · gostovanje · vzdrževanje · merjenje. Retro: Start · Stop · Continue.</li>
+    <li><b>Design thinking:</b> empatija → opredelitev → ideje → prototip → test (in znova).</li>
+    <li><b>SWOT:</b> S, W notranje · O, T zunanje. <b>Trikotnik:</b> obseg · čas · stroški, v sredini kakovost.</li>
+  </ul>
+  <h3>Esej v petih vrsticah</h3>
+  <ol class="tight"><li>Problem + ciljni uporabnik (6 t).</li><li>Trije vzroki, vsak s pojmom: persona, MVP, validacija, verifikacija, test uporabnosti, agilno, tveganja (12 t).</li><li>Loči verifikacijo od validacije (4 t).</li><li>Tvoj postopek po vseh petih fazah design thinkinga (10 t).</li><li>En KPI + zakaj bi pravočasno opozoril (4 t). Povezano besedilo, uvod–jedro–zaključek (4 t).</li></ol>
+  <div class="grid5">
+    <div><b>Quibi</b>validacija, persona, ni MVP</div><div><b>Healthcare.gov</b>slap, verifikacija, obremenitev</div><div><b>Google Glass</b>ni problema, persona, zasebnost</div><div><b>Windows Vista</b>verifikacija, uporabnost oken</div><div><b>AI Pin</b>tehnologija pred potrebo</div>
+  </div>
+</div></section>
+</main>
+
+<nav class="bnav" id="bnav">
+  <a href="#pot" data-v="pot"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Pot</a>
+  <a href="#banka" data-v="banka"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Vprašanja</a>
+  <a href="#lab" data-v="lab"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 15l3-4 3 2 4-6"/></svg>Naloge</a>
+  <a href="#kartice" data-v="kartice"><svg viewBox="0 0 24 24"><path d="M3 7h13v13H3zM8 3h12v13"/></svg>Kartice</a>
+  <a href="#generalka" data-v="generalka"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18"/></svg>Generalka</a>
+</nav>
+<div id="lessons" hidden>
+<article class="lesson" data-id="start">
+  <span class="eyebrow">Začni tukaj · 5 minut</span>
+  <h3>Kako izgleda kolokvij</h3>
+  <div class="simple"><p>Kolokvij traja <b>90 minut</b> in prinese <b>100 točk</b>. Dovoljen je kalkulator. Za pozitivno oceno potrebuješ <b>50 točk</b>. Ima tri dele, ki so vredni zelo različno, zato tudi učenje razporedi po točkah.</p></div>
+  <div class="widget" data-w="exam"></div>
+  <h4>Kaj to pomeni za učenje</h4>
+  <div class="grid3">
+    <div class="card"><b class="h">Del A · 20 t</b><span>5 kratkih vprašanj po 4 t. Skoraj vedno: <b>razlika + primer</b>. Brez primera izgubiš polovico točk.</span></div>
+    <div class="card c2"><b class="h">Del B · 40 t</b><span>Gantogram (15 t), tveganja (8 t), uteženo točkovanje (9 t), KPI (8 t). <b>Zapiši postopek</b> – točke dobiš tudi zanj.</span></div>
+    <div class="card c3"><b class="h">Del C · 40 t</b><span>Esej o enem od petih neuspešnih produktov. Točkovnik je znan vnaprej – piši po njem.</span></div>
+  </div>
+  <div class="tip"><b>Najhitrejše točke:</b> del B. Računske naloge so vedno enake oblike, le številke so druge. V zavihku <a href="#lab">Naloge</a> jih vadi, dokler ne gredo same.</div>
+  <h4>Ocenjevalna lestvica</h4>
+  <div class="tblwrap"><table><thead><tr><th>Točke</th><th>Ocena</th></tr></thead><tbody>
+    <tr><td>50–59</td><td>zadostno (6)</td></tr><tr><td>60–69</td><td>dobro (7)</td></tr><tr><td>70–79</td><td>prav dobro (8)</td></tr><tr><td>80–89</td><td>prav dobro (9)</td></tr><tr><td>90–100</td><td>odlično (10)</td></tr>
+  </tbody></table></div>
+</article>
+
+<article class="lesson" data-id="ux">
+  <span class="eyebrow">Lekcija 1 · poglavje 1 · pride na kolokviju</span>
+  <h3>UX in UI</h3>
+  <div class="simple"><p><b>UX</b> (uporabniška izkušnja) vpraša: <i>ali uporabnik doseže cilj, hitro in brez zmede?</i> <b>UI</b> (uporabniški vmesnik) vpraša: <i>kako je videti?</i> – barve, pisave, gumbi, postavitev.</p></div>
+  <div class="analogy"><p>Restavracija: <b>UI</b> je lep jedilni list, krožniki in luči. <b>UX</b> je to, ali sploh dobiš mizo, naročiš brez čakanja in odideš sit. Lep jedilni list ne reši natakarja, ki ga ni.</p></div>
+  <div class="grid2">
+    <div class="card"><b class="h">UX – merimo</b><span>uspešnost, čas, število napak</span></div>
+    <div class="card c2"><b class="h">UI – merimo</b><span>berljivost, kontrast, doslednost</span></div>
+  </div>
+  <p>Pravilo predmeta: <b>najprej uredi tok, šele nato videz</b>. Lep vmesnik s slabim tokom je slab produkt.</p>
+  <h4>Razvrsti: UX ali UI?</h4>
+  <div class="widget" data-w="sort" data-c="uxui"></div>
+  <div class="tip"><b>Na kolokviju (4 t):</b> 2 t za razliko, 2 t za primera. Primer za UX: »pošiljko najde v dveh korakih«. Primer za UI: »primarni gumb je vedno oranžen«.</div>
+</article>
+
+<article class="lesson" data-id="persona">
+  <span class="eyebrow">Lekcija 2 · poglavje 1</span>
+  <h3>Persona, scenarij in uporabniški tok</h3>
+  <div class="simple"><p><b>Persona</b> je opis tipičnega uporabnika: kdo je, kaj želi doseči, kaj ga moti in v kakšnih okoliščinah uporablja produkt. Z njo odločitve o funkcijah sprejemaš za konkretnega človeka, ne za »vse«.</p></div>
+  <div class="persona">
+    <div class="pav">M</div>
+    <div><b>Mojca, 42 let</b> · vodja nabave v manjšem podjetju, dnevno odda 5–10 pošiljk
+      <ul><li><b>Frustracija:</b> kupci jo kličejo, kje je blago, ona pa mora klicati prevoznika.</li>
+      <li><b>Cilj:</b> v 10 sekundah izve, kje je pošiljka.</li>
+      <li><b>Scenarij:</b> kupec pokliče med sestankom – Mojca na telefonu vpiše številko in vidi zadnji status.</li>
+      <li><b>Posledica za dizajn:</b> iskanje po številki na prvem zaslonu, velik gumb, malo besedila.</li></ul></div>
+  </div>
+  <h4>Uporabniški tok</h4>
+  <p>Zaporedje zaslonov od vstopa do cilja. <b>Manj korakov pomeni boljšo izkušnjo.</b> Na zaslonih uporabi realistične podatke (prava imena, datumi, zneski), ne »Lorem ipsum«.</p>
+  <p>Sestavi tok »Kje je moja pošiljka?« – klikaj korake v pravem vrstnem redu:</p>
+  <div class="widget" data-w="order" data-c="tok"></div>
+</article>
+
+<article class="lesson" data-id="proto">
+  <span class="eyebrow">Lekcija 3 · poglavje 1</span>
+  <h3>Stopnje zvestobe prototipa</h3>
+  <div class="simple"><p>Prototip lahko narediš na štirih stopnjah: od skice na papirju do delujoče kode. <b>Višja ko je stopnja, dražje je spreminjanje – zato začni nizko.</b></p></div>
+  <div class="analogy"><p>Kot pri gradnji hiše: tloris na prtičku popraviš z radirko. Ko so stene že pozidane, isti popravek stane tisočake.</p></div>
+  <div class="widget" data-w="fidelity"></div>
+  <div class="tip"><b>Cilj dobrega prototipa:</b> neznan uporabnik brez pomoči opravi ključno nalogo.</div>
+</article>
+
+<article class="lesson" data-id="hevr">
+  <span class="eyebrow">Lekcija 4 · poglavje 1 · pride na kolokviju</span>
+  <h3>Hevristike uporabnosti in dostopnost</h3>
+  <div class="simple"><p>Hevristika je splošno načelo dobrega vmesnika. Nielsen jih je naštel deset, v gradivu je izbor šestih. Na kolokviju naštej <b>tri, vsako s primerom</b>.</p></div>
+  <div class="tblwrap"><table class="stack"><thead><tr><th>Hevristika</th><th>Pomen</th><th>Primer</th></tr></thead><tbody>
+    <tr><td><b>Vidnost stanja sistema</b></td><td>Uporabnik ve, kaj se dogaja</td><td>»Shranjujem …« ob oddaji</td></tr>
+    <tr><td><b>Jezik uporabnika</b></td><td>Besede uporabnika, ne programerja</td><td>»Na poti« namesto »STATUS_2«</td></tr>
+    <tr><td><b>Nadzor in razveljavitev</b></td><td>Napako lahko popraviš</td><td>»Prekliči pošiljko« v 10 min</td></tr>
+    <tr><td><b>Doslednost</b></td><td>Isto je povsod enako</td><td>Primarni gumb je vedno iste barve</td></tr>
+    <tr><td><b>Preprečevanje napak</b></td><td>Napaka sploh ne nastane</td><td>Izbira datuma s koledarjem</td></tr>
+    <tr><td><b>Prepoznavanje, ne pomnjenje</b></td><td>Možnosti so vidne</td><td>Ponujeni zadnji naslovi</td></tr>
+  </tbody></table></div>
+  <h4>Katera hevristika je to?</h4>
+  <div class="widget" data-w="sort" data-c="hevr"></div>
+  <h4>Vizualna podoba in dostopnost – številke</h4>
+  <div class="grid2">
+    <div class="card"><b class="h">Vizualna podoba</b><span>največ <b>2 pisavi</b>, besedilo vsaj <b>16 px</b> · <b>3–5 barv</b>, ena prevladujoča, ena za poudarke · <b>rdeča samo za napake</b> · poravnana mreža, <b>en primarni gumb</b> na zaslon</span></div>
+    <div class="card c2"><b class="h">Dostopnost</b><span>kontrast vsaj <b>4,5 : 1</b> · gumbi vsaj <b>44 px</b> za prst · <b>oznake ob poljih</b> · pomen <b>ne samo z barvo</b></span></div>
+  </div>
+  <div class="tip"><b>Točkovanje (4 t):</b> ena hevristika s primerom 1 t, dve 3 t, tri 4 t.</div>
+</article>
+
+<article class="lesson" data-id="agile">
+  <span class="eyebrow">Lekcija 5 · poglavje 2</span>
+  <h3>Slap ali agilno</h3>
+  <div class="simple"><p>Pri <b>slapu</b> vse zahteve določiš vnaprej in greš po vrsti: analiza → načrt → razvoj → test. Pri <b>agilnem</b> pristopu delaš v kratkih iteracijah in po vsaki nekaj deluje.</p></div>
+  <div class="analogy"><p>Slap je kot naročiti torto za poroko pol leta vnaprej in jo prvič poskusiti na poroki. Agilno je, kot da vsak teden poskusiš en košček in recept sproti popraviš.</p></div>
+  <div class="widget" data-w="waterfall"></div>
+  <div class="tblwrap"><table class="stack"><thead><tr><th></th><th>Slapovni model</th><th>Agilni pristop</th></tr></thead><tbody>
+    <tr><td><b>Načrt</b></td><td>Vse zahteve vnaprej</td><td>Se sproti spreminja</td></tr>
+    <tr><td><b>Potek</b></td><td>Analiza → načrt → razvoj → test</td><td>Kratke iteracije, po vsaki deluje prirastek</td></tr>
+    <tr><td><b>Uporabnik vidi produkt</b></td><td>Šele na koncu</td><td>Po vsaki iteraciji</td></tr>
+    <tr><td><b>Primeren, ko</b></td><td>So zahteve stabilne (npr. sistem po predpisu)</td><td>Se zahteve še oblikujejo</td></tr>
+  </tbody></table></div>
+</article>
+
+<article class="lesson" data-id="scrum">
+  <span class="eyebrow">Lekcija 6 · poglavje 2</span>
+  <h3>Scrum, Kanban in XP</h3>
+  <div class="tblwrap"><table class="stack"><thead><tr><th></th><th>Scrum</th><th>Kanban</th><th>Extreme Programming</th></tr></thead><tbody>
+    <tr><td><b>Ritem</b></td><td>Sprinti 1–4 tedne</td><td>Neprekinjen tok</td><td>Kratke iteracije</td></tr>
+    <tr><td><b>Vloge</b></td><td>Product Owner, Scrum Master, razvijalci</td><td>Niso predpisane</td><td>Stranka, razvijalci v parih</td></tr>
+    <tr><td><b>Ključni artefakt</b></td><td>Product in sprint backlog</td><td>Tabla z omejitvijo WIP</td><td>Avtomatski testi</td></tr>
+    <tr><td><b>Primerno za</b></td><td>Nov produkt z mejniki</td><td>Podporo, vzdrževanje, delo posameznika</td><td>Kodo z visoko zahtevano kakovostjo</td></tr>
+  </tbody></table></div>
+  <h4>Scrum cikel – sestavi ga</h4>
+  <div class="widget" data-w="order" data-c="scrum"></div>
+  <h4>Agilno, ko delaš sam</h4>
+  <ul>
+    <li>Si hkrati <b>Product Owner</b> (odločaš, kaj ima največjo vrednost) in razvijalec.</li>
+    <li><b>Osebni Kanban</b> s stolpci Backlog, V delu, Testiranje, Končano – <b>največ dve nalogi v delu</b> hkrati.</li>
+    <li><b>Sprint traja en teden</b>; na koncu pokažeš delujoč prirastek.</li>
+  </ul>
+  <p>Preizkusi: premikaj kartice. Kaj se zgodi, ko v »V delu« daš tretjo?</p>
+  <div class="widget" data-w="kanban"></div>
+</article>
+
+<article class="lesson" data-id="zgodba">
+  <span class="eyebrow">Lekcija 7 · poglavje 2</span>
+  <h3>Uporabniška zgodba</h3>
+  <div class="simple"><p>Zahtevo zapišeš z vidika uporabnika: <b>Kot [vloga] želim [funkcija], da [korist].</b> Kriteriji sprejemljivosti povedo, <b>kdaj je zgodba končana</b>.</p></div>
+  <blockquote>Kot vodja nabave želim prejeti obvestilo, ko je pošiljka dostavljena, da kupcu takoj potrdim prejem.</blockquote>
+  <ul><li>obvestilo pride najkasneje 1 minuto po statusu »dostavljeno«;</li><li>vsebuje številko pošiljke in čas dostave;</li><li>obvestila lahko v nastavitvah izklopim.</li></ul>
+  <h4>Sestavi svojo zgodbo</h4>
+  <div class="widget" data-w="story"></div>
+</article>
+
+<article class="lesson" data-id="mvp">
+  <span class="eyebrow">Lekcija 8 · poglavje 2 · pride na kolokviju</span>
+  <h3>MVP in prioritete MoSCoW</h3>
+  <div class="simple"><p><b>MVP</b> (minimalni sposobni produkt) je najmanjša različica, ki <b>že reši uporabnikov problem</b>. Vse ostalo gre v backlog. Kaj sodi v MVP, določiš z MoSCoW: MVP so zahteve <b>Must</b>.</p></div>
+  <div class="analogy"><p>Če je problem »priti v službo«, je MVP rolka, ne pol avtomobila. Pol avtomobila ne pelje nikamor, rolka pa že pelje.</p></div>
+  <div class="tblwrap"><table class="stack"><thead><tr><th>Prioriteta</th><th>Pomen</th><th>SledimPaket</th></tr></thead><tbody>
+    <tr><td><b>Must</b> – nujno</td><td>Brez tega produkt nima smisla (= MVP)</td><td>Iskanje pošiljke, prikaz statusa</td></tr>
+    <tr><td><b>Should</b> – pomembno</td><td>Zelo koristno, a deluje tudi brez</td><td>Obvestila o dostavi</td></tr>
+    <tr><td><b>Could</b> – lepo bi bilo</td><td>Če ostane čas</td><td>Temni način, izvoz v PDF</td></tr>
+    <tr><td><b>Won't</b> – ne zdaj</td><td>Zavestno odloženo</td><td>Plačila v aplikaciji, več jezikov</td></tr>
+  </tbody></table></div>
+  <h4>Razvrsti funkcije aplikacije za naročanje malice</h4>
+  <div class="widget" data-w="sort" data-c="moscow"></div>
+  <div class="tip"><b>Na kolokviju (4 t):</b> definicija 2 t + primer MVP funkcije 2 t (npr. »iskanje pošiljke po številki in prikaz zadnjega statusa«).</div>
+</article>
+
+<article class="lesson" data-id="ocena">
+  <span class="eyebrow">Lekcija 9 · poglavje 2</span>
+  <h3>Ocena obsega in stroškov</h3>
+  <div class="simple"><p>Vsaki nalogi oceniš velikost v urah, ure sešteješ, pomnožiš z urno postavko in prišteješ druge stroške. <b>Ocena = ure × urna postavka + licence, gostovanje in domena.</b></p></div>
+  <div class="tblwrap"><table><thead><tr><th>Velikost</th><th>Ure</th><th>Primer</th></tr></thead><tbody>
+    <tr><td><b>XS</b></td><td>1</td><td>Popravek besedila ali barve gumba</td></tr>
+    <tr><td><b>S</b></td><td>2–3</td><td>Novo polje v obrazcu</td></tr>
+    <tr><td><b>M</b></td><td>4–6</td><td>Nov zaslon s seznamom in filtrom</td></tr>
+    <tr><td><b>L</b></td><td>8–12</td><td>Prijava uporabnikov ali obvestila</td></tr>
+    <tr><td><b>XL</b></td><td>&gt; 12</td><td>Prevelika – razdeli na manjše zgodbe</td></tr>
+  </tbody></table></div>
+  <h4>Kalkulator ocene (primer iz gradiva)</h4>
+  <div class="widget" data-w="estimate"></div>
+  <p>Na koncu sprinta primerjaš oceno z dejanskim časom in se tako naučiš bolje ocenjevati. Ob oceni narišeš časovnico (gantogram) z <b>mejniki</b> – dogodki brez trajanja, npr. lansiranje.</p>
+</article>
+
+<article class="lesson" data-id="gantt">
+  <span class="eyebrow">Lekcija 10 · poglavje 2 · 15 točk na kolokviju</span>
+  <h3>Gantogram in kritična pot</h3>
+  <div class="simple"><p>Gantogram prikaže aktivnosti kot vodoravne stolpce na časovni osi. Iz njega razbereš, kdaj se kaj začne in konča, kaj teče hkrati in kdaj je projekt končan. To je <b>najdragocenejša naloga kolokvija</b>.</p></div>
+  <div class="analogy"><p>Kuhanje kosila: juha (20 min) in pečenka (60 min) se kuhata hkrati, sladica pride na mizo, ko sta obe končani. Kosilo zamuja samo, če zamuja <b>pečenka</b> – ona je na kritični poti. Juha ima 40 minut rezerve.</p></div>
+  <h4>Pravila za izračun</h4>
+  <ol class="rules">
+    <li><b>Začetek</b> = največji konec vseh predhodnikov (brez predhodnika: 0).</li>
+    <li><b>Konec</b> = začetek + trajanje.</li>
+    <li><b>Trajanje projekta</b> = največji konec med vsemi aktivnostmi.</li>
+    <li><b>Kritična pot</b> = najdaljše zaporedje odvisnih aktivnosti. Rezerva na njej je 0.</li>
+    <li><b>Rezerva</b> = najkasnejši dovoljeni začetek − izračunani začetek. Najkasnejši konec = najmanjši najkasnejši začetek naslednikov (če naslednika ni: konec projekta).</li>
+    <li><b>Strošek dela</b> = vsi delovni dnevi × ure na dan × urna postavka.</li>
+  </ol>
+  <h4>Rešen primer SledimPaket – spreminjaj trajanja</h4>
+  <p>Klikni + ali − pri trajanju in opazuj, kako se premakne kritična pot.</p>
+  <div class="widget" data-w="ganttlab"></div>
+  <div class="warn"><b>Past iz točkovnika:</b> trajanje projekta (16 dni) in število delovnih dni (18) nista enaka, ker D teče hkrati z B in C. Za strošek seštej <b>vse delovne dni</b>. Kdor vzame trajanje projekta, dobi le 1 od 2 točk.</div>
+  <div class="tip"><b>Točkovanje (15 t):</b> tabela 4 t · trajanje in kritična pot 3 t · rezerve 3 t · strošek 2 t · gantogram s posebej označeno kritično potjo 3 t. Vadi v zavihku <a href="#lab-gantt">Naloge → Gantogram</a>.</div>
+</article>
+
+<article class="lesson" data-id="verval">
+  <span class="eyebrow">Lekcija 11 · poglavje 3 · pride na kolokviju</span>
+  <h3>Verifikacija in validacija</h3>
+  <div class="simple"><p><b>Verifikacija:</b> ali smo produkt naredili <b>prav</b>? (ustreza zahtevam). <b>Validacija:</b> ali smo naredili <b>pravi</b> produkt? (reši uporabnikov problem).</p></div>
+  <div class="analogy"><p>Naročiš ključ za vrata. <b>Verifikacija:</b> ali je ključ izdelan točno po meri iz naročila? <b>Validacija:</b> ali res odklene tvoja vrata? Ključ je lahko popolnoma po naročilu – in še vedno za napačna vrata.</p></div>
+  <div class="tblwrap"><table class="stack"><thead><tr><th></th><th>Verifikacija</th><th>Validacija</th></tr></thead><tbody>
+    <tr><td><b>Vprašanje</b></td><td>Ali smo produkt naredili prav?</td><td>Ali smo naredili pravi produkt?</td></tr>
+    <tr><td><b>Preverjamo</b></td><td>Zahteve in kriterije sprejemljivosti</td><td>Ali rešuje uporabnikov problem</td></tr>
+    <tr><td><b>Kako</b></td><td>Testni primeri</td><td>Test z uporabniki</td></tr>
+    <tr><td><b>Primer</b></td><td>Iskanje vrne pravo pošiljko</td><td>Mojca hitreje odgovori kupcu</td></tr>
+  </tbody></table></div>
+  <h4>Verifikacija ali validacija?</h4>
+  <div class="widget" data-w="sort" data-c="verval"></div>
+  <div class="tip"><b>Za esej:</b> Healthcare.gov je primer slabe <b>verifikacije</b> (ni deloval), Quibi primer slabe <b>validacije</b> (ni reševal pravega problema). Točkovnik eseja ima za to ločitev 4 t.</div>
+</article>
+
+<article class="lesson" data-id="testi">
+  <span class="eyebrow">Lekcija 12 · poglavje 3</span>
+  <h3>Testni primer in test uporabnosti</h3>
+  <p><b>Funkcionalno testiranje</b> s testnimi primeri preveri vsak kriterij sprejemljivosti. <b>Test uporabnosti</b>: resnični ljudje rešijo nalogo brez pomoči; merimo uspešnost, čas in napake.</p>
+  <div class="tblwrap"><table class="stack"><thead><tr><th>ID</th><th>Koraki</th><th>Pričakovano</th><th>Dejansko</th><th>Rezultat</th></tr></thead><tbody>
+    <tr><td>T1</td><td>Vpiši 1042, klikni Išči</td><td>Prikaže pošiljko 1042</td><td>Prikazana</td><td class="okt">Uspešno</td></tr>
+    <tr><td>T2</td><td>Vpiši neobstoječo 9999</td><td>Sporočilo »Ni najdeno«</td><td>Prazen zaslon</td><td class="badt">Neuspešno</td></tr>
+    <tr><td>T3</td><td>Oddaj pošiljko brez naslova</td><td>Opozorilo, ni shranjeno</td><td>Opozorilo</td><td class="okt">Uspešno</td></tr>
+  </tbody></table></div>
+  <p>Neuspešen test ni sramota – je najdena napaka, ki jo popraviš pred lansiranjem. <b>Testiraj tudi napačne vnose.</b></p>
+  <h4>Koliko uporabnikov potrebuješ?</h4>
+  <div class="widget" data-w="nielsen"></div>
+  <h4>Pet korakov testa uporabnosti – razvrsti</h4>
+  <div class="widget" data-w="order" data-c="test"></div>
+</article>
+
+<article class="lesson" data-id="asis">
+  <span class="eyebrow">Lekcija 13 · poglavje 3</span>
+  <h3>Poslovni proces AS-IS in TO-BE</h3>
+  <div class="simple"><p><b>AS-IS</b> je proces danes, <b>TO-BE</b> proces z našim produktom. Primerjava pokaže, kaj produkt izboljša – v korakih, času in denarju.</p></div>
+  <div class="widget" data-w="asis"></div>
+  <p>Ocena je preprosta, a <b>mora biti utemeljena s številkami</b>.</p>
+</article>
+
+<article class="lesson" data-id="produkt">
+  <span class="eyebrow">Lekcija 14 · poglavje 4</span>
+  <h3>Od prototipa do pravega produkta</h3>
+  <div class="simple"><p>Prototip dokaže, da ideja deluje. Za produkt, ki ga ljudje vsak dan uporabljajo, je potrebnih še <b>pet korakov</b>.</p></div>
+  <div class="steps5">
+    <div><b>1 Razvoj</b><span>prava aplikacija namesto prototipa, nadzor različic (Git)</span></div>
+    <div><b>2 Varnost in GDPR</b><span>varna gesla, pravice dostopa, zaščita osebnih podatkov</span></div>
+    <div><b>3 Gostovanje</b><span>strežnik, domena, varnostne kopije</span></div>
+    <div><b>4 Vzdrževanje</b><span>popravki napak, posodobitve, podpora uporabnikom</span></div>
+    <div><b>5 Merjenje</b><span>kdo uporablja, katere funkcije, kje uporabnik odneha</span></div>
+  </div>
+  <h4>Retrospektiva Start · Stop · Continue</h4>
+  <div class="grid3">
+    <div class="card"><b class="h">Start</b><span>kaj bom začel delati (npr. testirati z uporabniki že pri skicah)</span></div>
+    <div class="card c3"><b class="h">Stop</b><span>kaj me je oviralo (npr. poliranje videza, preden je tok deloval)</span></div>
+    <div class="card c2"><b class="h">Continue</b><span>kaj je delovalo (npr. tedenski sprint z omejitvijo dela v teku)</span></div>
+  </div>
+  <div class="widget" data-w="sort" data-c="ssc"></div>
+  <h4>Poročilo za nadaljnji razvoj</h4>
+  <ol><li>Povzetek produkta – problem, uporabnik, rešitev v petih stavkih.</li><li>Odzivi uporabnikov in naročnika.</li><li>Predlogi izboljšav – 3 do 5, razvrščeni po MoSCoW.</li><li>Priporočila za implementacijo – tehnologija, varnost, gostovanje, vzdrževanje.</li><li>Ocena naslednje faze – ure, stroški, časovnica.</li><li>Osebna refleksija – Start · Stop · Continue.</li></ol>
+</article>
+
+<article class="lesson" data-id="flop">
+  <span class="eyebrow">Lekcija 15 · poglavje 5 · esej, 40 točk</span>
+  <h3>Pet neuspešnih IT produktov</h3>
+  <div class="simple"><p>Vseh pet produktov je imelo dovolj denarja in dobro tehnologijo, pa niso uspeli. Pri vsakem se vprašaj: <b>katero napako bi preprečil pojem s predavanj?</b> Pri eseju moraš vsak vzrok povezati s pojmom.</p></div>
+  <p>Izberi produkt in pri vsakem vzroku klikni »Kateri pojem?«:</p>
+  <div class="widget" data-w="flops"></div>
+</article>
+
+<article class="lesson" data-id="esej">
+  <span class="eyebrow">Lekcija 16 · del C · 40 točk</span>
+  <h3>Kako napišeš esej</h3>
+  <div class="simple"><p>Esej je vreden toliko kot vse računske naloge skupaj, točkovnik pa je znan. Ne piši »na pamet« – <b>pojdi po točkovniku</b> od zgoraj navzdol in vsako točko pokrij v svojem odstavku.</p></div>
+  <div class="tblwrap"><table><thead><tr><th>Kriterij</th><th>Točke</th><th>Za polne točke</th></tr></thead><tbody>
+    <tr><td><b>Problem in uporabnik</b></td><td>6</td><td>Jasno opisan problem in ciljni uporabnik</td></tr>
+    <tr><td><b>Vzroki za neuspeh</b></td><td>12</td><td>Vsaj trije, vsak povezan s pojmom (4 t na vzrok)</td></tr>
+    <tr><td><b>Verifikacija in validacija</b></td><td>4</td><td>Loči napake izvedbe od napačne potrebe</td></tr>
+    <tr><td><b>Lasten postopek razvoja</b></td><td>10</td><td>Konkretni koraki po fazah design thinkinga</td></tr>
+    <tr><td><b>KPI</b></td><td>4</td><td>Ustrezen kazalnik z utemeljitvijo</td></tr>
+    <tr><td><b>Struktura in jezik</b></td><td>4</td><td>Uvod, jedro, zaključek, pravilni strokovni izrazi</td></tr>
+  </tbody></table></div>
+  <h4>Sestavi načrt eseja</h4>
+  <p>Izberi produkt. Dobiš okostje po točkovniku, ki ga dopolniš s svojimi stavki.</p>
+  <div class="widget" data-w="essay"></div>
+  <div class="warn"><b>Pogoste izgube točk:</b> vzrok brez pojma (»bil je predrag« – dodaj: »ni imel jasne persone«) · ni ločitve verifikacija/validacija · KPI brez utemeljitve, zakaj bi pravočasno opozoril · alineje namesto povezanega besedila.</div>
+</article>
+
+<article class="lesson" data-id="dt">
+  <span class="eyebrow">Lekcija 17 · poglavje 6 · v eseju 10 t</span>
+  <h3>Design thinking</h3>
+  <div class="simple"><p>Pristop, ki postavi uporabnika v središče. Ima <b>pet faz</b>, ki se lahko ponavljajo – po testu se pogosto vrnemo na začetek.</p></div>
+  <div class="widget" data-w="dtcycle"></div>
+  <p>Faze ustrezajo snovi predmeta: <b>persona</b> nastane v empatiji, <b>prototip</b> in <b>test</b> sta iz poglavij 1 in 3.</p>
+  <h4>Faze po vrsti</h4>
+  <div class="widget" data-w="order" data-c="dt"></div>
+</article>
+
+<article class="lesson" data-id="zahteve">
+  <span class="eyebrow">Lekcija 18 · poglavje 6 · pride na kolokviju</span>
+  <h3>Funkcionalne in nefunkcionalne zahteve</h3>
+  <div class="simple"><p><b>Funkcionalna</b> zahteva pove, <b>kaj</b> sistem naredi. <b>Nefunkcionalna</b> pove, <b>kako dobro</b> to naredi (hitrost, varnost, dostopnost). Dobra zahteva je jasna, <b>preverljiva</b> in ima eno samo razlago.</p></div>
+  <div class="tblwrap"><table class="stack"><thead><tr><th></th><th>Funkcionalne</th><th>Nefunkcionalne</th></tr></thead><tbody>
+    <tr><td><b>Odgovorijo na</b></td><td>Kaj sistem naredi?</td><td>Kako dobro to naredi?</td></tr>
+    <tr><td><b>Primer</b></td><td>Uporabnik poišče pošiljko po številki.</td><td>Rezultat se prikaže v manj kot 2 sekundah.</td></tr>
+    <tr><td><b>Primer</b></td><td>Sistem pošlje obvestilo ob dostavi.</td><td>Deluje na telefonih Android in iOS.</td></tr>
+    <tr><td><b>Primer</b></td><td>Dispečer dodeli pošiljko vozniku.</td><td>Osebni podatki so shranjeni skladno z GDPR.</td></tr>
+    <tr><td><b>Preverimo</b></td><td>Testni primer</td><td>Merjenje: čas, razpoložljivost, varnostni pregled</td></tr>
+  </tbody></table></div>
+  <div class="grid2"><div class="card c3"><b class="h">Slaba</b><span>»Aplikacija mora biti hitra.« – ni preverljiva</span></div><div class="card c2"><b class="h">Dobra</b><span>»Seznam pošiljk se prikaže v največ 2 sekundah pri 1.000 pošiljkah.«</span></div></div>
+  <h4>Funkcionalna, nefunkcionalna ali slaba?</h4>
+  <div class="widget" data-w="sort" data-c="zahteve"></div>
+</article>
+
+<article class="lesson" data-id="swot">
+  <span class="eyebrow">Lekcija 19 · poglavje 6</span>
+  <h3>SWOT analiza</h3>
+  <div class="simple"><p>SWOT pregleda <b>notranje</b> dejavnike (prednosti S, slabosti W – nanje vplivamo sami) in <b>zunanje</b> (priložnosti O, nevarnosti T – prihajajo iz okolja).</p></div>
+  <div class="swotgrid">
+    <div class="sw s"><b>S · Prednosti</b><span>preprosta uporaba, odgovor kupcu v 1 minuti, nizki stroški razvoja</span></div>
+    <div class="sw w"><b>W · Slabosti</b><span>odvisnost od voznikov, ki vnašajo statuse; en sam razvijalec</span></div>
+    <div class="sw o"><b>O · Priložnosti</b><span>rast spletne prodaje, ponudba aplikacije drugim prevoznikom</span></div>
+    <div class="sw t"><b>T · Nevarnosti</b><span>veliki prevozniki imajo lastne sisteme, strožja pravila GDPR</span></div>
+  </div>
+  <p class="small">Zgoraj notranje, spodaj zunanje · levo pozitivno, desno negativno.</p>
+  <p>Iz SWOT izpeljemo ukrepe: prednosti uporabimo za priložnosti (prodaja drugim prevoznikom), slabosti zmanjšamo (vnos statusa za voznike z enim klikom).</p>
+  <h4>Kam spada?</h4>
+  <div class="widget" data-w="sort" data-c="swot"></div>
+</article>
+
+<article class="lesson" data-id="trikot">
+  <span class="eyebrow">Lekcija 20 · poglavje 6</span>
+  <h3>Projektni trikotnik</h3>
+  <div class="simple"><p>Projekt omejujejo <b>obseg</b> (kaj naredimo), <b>čas</b> (do kdaj) in <b>stroški</b> (koliko denarja in ur). V sredini je kakovost. <b>Če spremeniš enega, se mora prilagoditi vsaj še eden.</b></p></div>
+  <div class="widget" data-w="triangle"></div>
+  <ul><li><b>Več funkcij</b> → več časa ali več denarja.</li><li><b>Krajši rok</b> → manjši obseg (MoSCoW: najprej Must) ali več ljudi, kar poveča stroške.</li><li><b>Manjši proračun</b> → manjši obseg ali daljši čas.</li></ul>
+  <div class="tip"><b>Primer:</b> datum predstavitve je fiksen, naročnik želi še SMS obvestila. Obvestila prestavimo v naslednjo različico (Should) ali dodamo denar za razvijalca.</div>
+</article>
+
+<article class="lesson" data-id="tveg">
+  <span class="eyebrow">Lekcija 21 · poglavje 7 · 8 točk na kolokviju</span>
+  <h3>Ocena tveganj</h3>
+  <div class="simple"><p>Tveganje je dogodek, ki se morda zgodi in bi škodil projektu. Oceniš ga z dvema številoma od 1 do 5: <b>verjetnost (V)</b> in <b>vpliv (I)</b>. <b>Ocena = V × I.</b></p></div>
+  <div class="levels"><span class="lv lo">1–4 nizko</span><span class="lv mid">5–9 srednje</span><span class="lv hi">10–25 visoko</span></div>
+  <h4>Matrika tveganj – klikni polje</h4>
+  <div class="widget" data-w="riskmatrix"></div>
+  <p>Tveganja <b>razvrsti po oceni od največje proti najmanjši</b> in najprej rešuj visoka. Ukrep zmanjša <b>verjetnost</b> (test z uporabniki) ali <b>vpliv</b> (varnostne kopije).</p>
+  <div class="tip"><b>Točkovanje (8 t):</b> ocene 3 t · ravni 2 t · vrstni red 1 t · ukrep za najvišje 2 t. Ne pozabi na ukrep – to sta lahki točki.</div>
+</article>
+
+<article class="lesson" data-id="utez">
+  <span class="eyebrow">Lekcija 22 · poglavje 7 · 9 točk na kolokviju</span>
+  <h3>Uteženo točkovanje</h3>
+  <div class="simple"><p>Ko izbiraš med možnostmi (orodje, tehnologija, dobavitelj), se ne odločaš po občutku: 1) kriteriji z utežmi, <b>vsota 100 %</b>; 2) vsako možnost oceniš od 1 do 5; 3) <b>ocena × utež</b>, seštej. Zmaga največ točk.</p></div>
+  <h4>Primer iz gradiva – premikaj uteži</h4>
+  <div class="widget" data-w="weighted"></div>
+  <div class="tip"><b>Točkovanje (9 t):</b> 2 t za vsak izračun, 3 t za izbiro <b>z utemeljitvijo</b> (npr. »ker najbolje izpolni najpomembnejši kriterij – ceno«).</div>
+</article>
+
+<article class="lesson" data-id="kpi">
+  <span class="eyebrow">Lekcija 23 · poglavje 8 · 8 točk na kolokviju</span>
+  <h3>KPI in NPS</h3>
+  <div class="simple"><p>Po lansiranju ne ugibamo, ali je produkt uspešen – <b>merimo</b>. KPI so številke, ki pokažejo, ali produkt dosega cilje.</p></div>
+  <div class="tblwrap"><table class="stack"><thead><tr><th>Kazalnik</th><th>Formula</th><th>Kaj pove</th></tr></thead><tbody>
+    <tr><td><b>Konverzija</b></td><td>naredili dejanje ÷ vsi obiskovalci × 100 %</td><td>Koliko obiskovalcev postane uporabnikov</td></tr>
+    <tr><td><b>Retencija</b></td><td>aktivni po N dneh ÷ vsi novi × 100 %</td><td>Ali se uporabniki vračajo</td></tr>
+    <tr><td><b>DAU/MAU</b></td><td>dnevni aktivni ÷ mesečni aktivni × 100 %</td><td>Kako pogosto uporabljajo</td></tr>
+    <tr><td><b>NPS</b></td><td>% promotorjev (9–10) − % kritikov (0–6)</td><td>Ali bi nas priporočili; od −100 do +100</td></tr>
+  </tbody></table></div>
+  <h4>Kalkulator – primer SledimPaket</h4>
+  <div class="widget" data-w="kpi"></div>
+  <div class="warn"><b>Past pri NPS:</b> pasivni ne vplivajo na razliko, <b>štejejo pa v skupno število</b>. 36 promotorjev od 80 je 45 %, ne 36 ÷ 56.</div>
+  <p>Dober KPI je povezan s ciljem produkta. Število prenosov samo po sebi ne pove, ali produkt rešuje problem; čas do odgovora kupcu ali retencija povesta več.</p>
+</article>
+
+</div>
+<div class="toasts" id="toasts"></div><canvas id="confetti" aria-hidden="true"></canvas>
+<script>
+(function(){
+"use strict";
+/* ================= DATA ================= */
+var UNITS=[
+ {t:"Začni tukaj",s:"Kako je sestavljen kolokvij in kako zbereš točke.",ls:[["start","Kako izgleda kolokvij","5 minut"]]},
+ {t:"1. UX/UI in prototip",s:"UX in UI, persona, uporabniški tok, prototip, hevristike, dostopnost.",ls:[["ux","UX in UI","pogl. 1",1],["persona","Persona, scenarij, tok","pogl. 1"],["proto","Stopnje zvestobe prototipa","pogl. 1"],["hevr","Hevristike in dostopnost","pogl. 1",1]]},
+ {t:"2. Agilni razvoj, MVP, stroški",s:"Slap ali agilno, Scrum, Kanban, zgodbe, MVP, MoSCoW, ocena, gantogram.",ls:[["agile","Slap ali agilno","pogl. 2"],["scrum","Scrum, Kanban, XP","pogl. 2"],["zgodba","Uporabniška zgodba","pogl. 2"],["mvp","MVP in MoSCoW","pogl. 2",1],["ocena","Ocena obsega in stroškov","pogl. 2"],["gantt","Gantogram in kritična pot","pogl. 2 · 15 t",1]]},
+ {t:"3. Verifikacija in testiranje",s:"Verifikacija in validacija, testni primer, test uporabnosti, AS-IS/TO-BE.",ls:[["verval","Verifikacija in validacija","pogl. 3",1],["testi","Testni primer in test uporabnosti","pogl. 3"],["asis","AS-IS in TO-BE","pogl. 3"]]},
+ {t:"4. Od prototipa do produkta",s:"Pet korakov do produkta, retrospektiva, poročilo.",ls:[["produkt","Pot do pravega produkta","pogl. 4"]]},
+ {t:"5. Neuspešni IT produkti",s:"Quibi, Healthcare.gov, Google Glass, Vista, AI Pin in esej.",ls:[["flop","Pet neuspešnih produktov","pogl. 5",1],["esej","Kako napišeš esej","del C · 40 t",1]]},
+ {t:"6. Od ideje do zahtev",s:"Design thinking, zahteve, SWOT, projektni trikotnik.",ls:[["dt","Design thinking","pogl. 6",1],["zahteve","Funkcionalne in nefunkcionalne","pogl. 6",1],["swot","SWOT analiza","pogl. 6"],["trikot","Projektni trikotnik","pogl. 6"]]},
+ {t:"7. Tveganja in odločanje",s:"Verjetnost × vpliv, matrika tveganj, uteženo točkovanje.",ls:[["tveg","Ocena tveganj","pogl. 7 · 8 t",1],["utez","Uteženo točkovanje","pogl. 7 · 9 t",1]]},
+ {t:"8. Merjenje uspeha",s:"KPI: konverzija, retencija, DAU/MAU, NPS.",ls:[["kpi","KPI in NPS","pogl. 8 · 8 t",1]]}
+];
+
+var TOP={ux:"UX/UI",agile:"Agilni razvoj",proj:"Gantogram in stroški",ver:"Verifikacija",prod:"Produkt",flop:"Neuspešni produkti",req:"Zahteve in SWOT",risk:"Tveganja in odločanje",kpi:"KPI"};
+
+/* Vprašanja z izbiro. o: [besedilo, pravilno?, zakaj] */
+var BANK=[
+{id:"b1",les:"ux",top:"ux",q:"Kaj od naštetega je vprašanje UX (uporabniške izkušnje)?",o:[
+["Ali uporabnik v dveh korakih najde svojo pošiljko?",1,"UX meri, ali uporabnik doseže cilj hitro in brez zmede: uspešnost, čas, napake."],
+["Ali je primarni gumb oranžen na vseh zaslonih?",0,"To je doslednost videza, torej UI."],
+["Katero pisavo uporabimo za naslove?",0,"Pisave so del vizualne podobe, torej UI."],
+["Kakšen je kontrast besedila na ozadju?",0,"Kontrast meri berljivost vmesnika, torej UI."]]},
+{id:"b2",les:"ux",top:"ux",q:"Kaj pri UI (uporabniškem vmesniku) merimo?",o:[
+["Berljivost, kontrast in doslednost",1,"Tako piše v gradivu: UI je videz, merimo berljivost, kontrast, doslednost."],
+["Uspešnost, čas in število napak",0,"To so mere za UX."],
+["Retencijo in NPS",0,"To sta KPI po lansiranju, ne mere vmesnika."]]},
+{id:"b3",les:"ux",top:"ux",q:"Lep vmesnik, a uporabnik se izgubi v toku. Kaj velja?",o:[
+["To je slab produkt: najprej uredimo tok, šele nato videz",1,"»Lep vmesnik s slabim tokom je slab produkt.«"],
+["Produkt je dober, ker je UI odličen",0,"Dober UI ne reši slabega UX."],
+["Problem reši nova barvna shema",0,"Barve so UI; težava je v toku (UX)."]]},
+{id:"b4",les:"persona",top:"ux",q:"Kaj opisuje persona?",o:[
+["Tipičnega uporabnika: kdo je, kaj želi, kaj ga moti, v kakšnih okoliščinah uporablja produkt",1,"Natanko definicija iz gradiva."],
+["Naročnika, ki plača razvoj",0,"Persona je uporabnik, ne naročnik."],
+["Seznam vseh funkcij produkta",0,"To je backlog."],
+["Zaporedje zaslonov od vstopa do cilja",0,"To je uporabniški tok."]]},
+{id:"b5",les:"persona",top:"ux",q:"Mojca mora status pošiljke izvedeti v 10 sekundah na telefonu. Kaj iz tega sledi za dizajn?",o:[
+["Iskanje po številki na prvem zaslonu, velik gumb, malo besedila",1,"To je »posledica za dizajn« iz primera persone."],
+["Podrobna nadzorna plošča s statistiko",0,"Preveč za 10 sekund med sestankom."],
+["Najprej obvezna registracija z 10 polji",0,"Podaljša pot do cilja."]]},
+{id:"b6",les:"persona",top:"ux",q:"Kaj velja za uporabniški tok?",o:[
+["Manj korakov pomeni boljšo izkušnjo",1,"Tok je zaporedje zaslonov od vstopa do cilja; krajši je boljši."],
+["Na zaslonih uporabimo »Lorem ipsum«, da ne motimo",0,"Gradivo zahteva realistične podatke: prava imena, datume, zneske."],
+["Tok določimo šele po izbiri barv",0,"Najprej tok, nato videz."]]},
+{id:"b7",les:"proto",top:"ux",q:"Zakaj prototip začnemo na nizki stopnji zvestobe?",o:[
+["Ker je skico hitro narediti in poceni spremeniti",1,"Višja ko je stopnja, dražje je spreminjanje."],
+["Ker uporabniki raje vidijo sive bloke",0,"Razlog je cena sprememb, ne okus uporabnikov."],
+["Ker interaktivnega prototipa ni mogoče testirati",0,"Ravno klikljiv prototip je namenjen testu z uporabniki."]]},
+{id:"b8",les:"proto",top:"ux",q:"Katera stopnja zvestobe je namenjena postavitvi in toku, brez barv?",o:[
+["Wireframe",1,"Sivi bloki brez barv: postavitev in tok."],
+["Skica",0,"Skica (papir in svinčnik) je za iskanje idej, 5 minut na zaslon."],
+["Interaktivni prototip",0,"Ta je klikljiv tok za testiranje (Figma, Canva, Marvel, Adobe XD)."],
+["Koda",0,"Koda je delujoča aplikacija za uporabo v praksi."]]},
+{id:"b9",les:"hevr",top:"ux",q:"Ob oddaji obrazca se izpiše »Shranjujem …«. Katera hevristika je to?",o:[
+["Vidnost stanja sistema",1,"Uporabnik ve, kaj se dogaja."],
+["Preprečevanje napak",0,"Primer te hevristike je izbira datuma s koledarjem."],
+["Jezik uporabnika",0,"Primer: »Na poti« namesto »STATUS_2«."]]},
+{id:"b10",les:"hevr",top:"ux",q:"Datum izberemo s koledarjem namesto vpisa. Katera hevristika je to?",o:[
+["Preprečevanje napak",1,"Napačnega datuma sploh ne moremo vpisati."],
+["Doslednost",0,"Doslednost: isto je povsod enako (npr. barva primarnega gumba)."],
+["Nadzor in razveljavitev",0,"Primer: »Prekliči pošiljko« v 10 minutah."]]},
+{id:"b11",les:"hevr",top:"ux",q:"Katere trditve o dostopnosti in vizualni podobi so pravilne? (2 pravilna)",multi:1,o:[
+["Kontrast besedila vsaj 4,5 : 1 in gumbi vsaj 44 px",1,"Tako piše v gradivu."],
+["Pomen ne sme biti podan samo z barvo",1,"Del dostopnosti, ob tem še oznake ob poljih."],
+["Uporabimo čim več pisav, da je vmesnik zanimiv",0,"Največ dve pisavi, besedilo vsaj 16 px."],
+["Rdečo uporabimo za primarni gumb",0,"Rdeča samo za napake."]]},
+{id:"b12",les:"agile",top:"agile",q:"Kdaj je slapovni model primeren?",o:[
+["Ko so zahteve znane in stabilne vnaprej",1,"Npr. sistem po točno določenem predpisu."],
+["Ko se zahteve še oblikujejo",0,"Takrat je primeren agilni pristop."],
+["Ko želimo, da uporabnik vidi produkt po vsaki iteraciji",0,"Pri slapu uporabnik vidi produkt šele na koncu."]]},
+{id:"b13",les:"agile",top:"agile",q:"Kaj je značilno za agilni pristop?",o:[
+["Kratke iteracije, po vsaki deluje prirastek; načrt se sproti spreminja",1,"Uporabnik vidi produkt po vsaki iteraciji."],
+["Analiza → načrt → razvoj → test, vse po vrsti",0,"To je slapovni potek."],
+["Vse zahteve določimo vnaprej",0,"To je slap."]]},
+{id:"b14",les:"scrum",top:"agile",q:"Katera metodologija ima vloge Product Owner, Scrum Master in razvijalci?",o:[
+["Scrum",1,"Sprinti 1–4 tedne, product in sprint backlog."],
+["Kanban",0,"Kanban vlog ne predpisuje; ima tablo z omejitvijo WIP."],
+["Extreme Programming",0,"XP: stranka, razvijalci v parih, avtomatski testi."]]},
+{id:"b15",les:"scrum",top:"agile",q:"Za kaj je Kanban najbolj primeren?",o:[
+["Za podporo, vzdrževanje in delo posameznika",1,"Neprekinjen tok, tabla z omejitvijo WIP."],
+["Za kodo z zelo visoko zahtevano kakovostjo",0,"To je XP."],
+["Za nov produkt z mejniki",0,"To je Scrum."]]},
+{id:"b16",les:"scrum",top:"agile",q:"Kakšen je pravilni vrstni red Scrum cikla?",o:[
+["Product backlog → planiranje sprinta → sprint z dnevnim pregledom → pregled prirastka → retrospektiva",1,"Tako piše v gradivu."],
+["Retrospektiva → sprint → planiranje → backlog",0,"Retrospektiva je na koncu."],
+["Analiza → načrt → razvoj → test",0,"To je slap."]]},
+{id:"b17",les:"scrum",top:"agile",q:"Kako deluje agilno, ko delaš sam?",o:[
+["Si Product Owner in razvijalec, osebni Kanban, največ 2 nalogi v delu, sprint 1 teden",1,"Vse štiri točke iz gradiva."],
+["Agilno pri enem človeku ne deluje",0,"Gradivo ima poseben razdelek »Agilno, ko delaš sam«."],
+["Sprint traja 4 tedne, WIP ni omejen",0,"Sprint en teden, največ dve nalogi hkrati."]]},
+{id:"b18",les:"zgodba",top:"agile",q:"Katera je pravilno zapisana uporabniška zgodba?",o:[
+["Kot vodja nabave želim prejeti obvestilo ob dostavi, da kupcu takoj potrdim prejem.",1,"Oblika: Kot [vloga] želim [funkcija], da [korist]."],
+["Aplikacija mora poslati obvestilo.",0,"Manjkata vloga in korist."],
+["Kot programer želim uporabiti React.",0,"Ni koristi za uporabnika; to je tehnična odločitev."]]},
+{id:"b19",les:"zgodba",top:"agile",q:"Kaj povedo kriteriji sprejemljivosti?",o:[
+["Kdaj je zgodba končana",1,"Npr. obvestilo pride najkasneje 1 minuto po statusu »dostavljeno«."],
+["Koliko stane zgodba",0,"To je ocena obsega."],
+["Kdo je uporabnik",0,"To pove vloga v zgodbi oziroma persona."]]},
+{id:"b20",les:"mvp",top:"agile",q:"Kaj je MVP?",o:[
+["Najmanjša različica produkta, ki že reši uporabnikov problem",1,"Vse ostalo gre v backlog."],
+["Prva različica z vsemi funkcijami",0,"Ravno obratno: minimalna."],
+["Najbolj vreden uporabnik",0,"MVP = minimalni sposobni produkt."]]},
+{id:"b21",les:"mvp",top:"agile",q:"SledimPaket: kam po MoSCoW sodi »temni način«?",o:[
+["Could – lepo bi bilo",1,"Temni način in izvoz v PDF sta Could."],
+["Must – nujno",0,"Must je iskanje pošiljke in prikaz statusa (= MVP)."],
+["Should – pomembno",0,"Should so obvestila o dostavi."],
+["Won't – ne zdaj",0,"Won't so plačila v aplikaciji, več jezikov."]]},
+{id:"b22",les:"mvp",top:"agile",q:"Katere zahteve tvorijo MVP?",o:[
+["Must",1,"Must = brez tega produkt nima smisla = MVP."],
+["Must in Should",0,"Should je zelo koristno, a produkt deluje tudi brez."],
+["Vse štiri skupine",0,"Potem ne bi bil minimalen."]]},
+{id:"b23",les:"ocena",top:"proj",q:"Naloga ima oceno XL (več kot 12 ur). Kaj narediš?",o:[
+["Razdeliš jo na manjše zgodbe",1,"XL je prevelika."],
+["Jo daš v sprint, kot je",0,"Prevelike zgodbe ne moreš zanesljivo oceniti."],
+["Jo oceniš kot L",0,"Ocena mora biti poštena; rešitev je razdelitev."]]},
+{id:"b24",les:"ocena",top:"proj",q:"Kako izračunaš oceno stroškov razvoja?",o:[
+["Ure na zgodbo × urna postavka + licence, gostovanje, domena",1,"Npr. 46 h × 25 € = 1.150 € + 75 € = 1.225 €."],
+["Trajanje projekta v dneh × urna postavka",0,"Manjkajo ure na dan; in šteješ delovne dni, ne trajanja."],
+["Samo licence in gostovanje",0,"Največji del je delo."]]},
+{id:"b25",les:"ocena",top:"proj",q:"Kaj je mejnik?",o:[
+["Pomemben dogodek brez trajanja, npr. lansiranje",1,"Mejnika ne smeš zamuditi."],
+["Najdaljša aktivnost v projektu",0,"Mejnik nima trajanja."],
+["Aktivnost na kritični poti",0,"Kritična pot je zaporedje aktivnosti."]]},
+{id:"b26",les:"gantt",top:"proj",q:"Kako izračunaš začetek aktivnosti z več predhodniki?",o:[
+["Najkasnejši (največji) konec vseh predhodnikov",1,"Npr. D za B in C: max(4, 5) = 5."],
+["Najzgodnejši konec predhodnikov",0,"Aktivnost mora počakati na vse predhodnike."],
+["Vsota trajanj predhodnikov",0,"Predhodniki lahko tečejo vzporedno."]]},
+{id:"b27",les:"gantt",top:"proj",q:"Kaj je kritična pot?",o:[
+["Najdaljše zaporedje odvisnih aktivnosti; določa trajanje projekta",1,"Vsaka zamuda na njej zamakne konec projekta."],
+["Zaporedje najdražjih aktivnosti",0,"Gre za čas, ne za ceno."],
+["Pot z največ aktivnostmi",0,"Šteje vsota trajanj, ne število aktivnosti."]]},
+{id:"b28",les:"gantt",top:"proj",q:"Kolikšna je rezerva aktivnosti na kritični poti?",o:[
+["0",1,"Vsaka zamuda na kritični poti podaljša projekt."],
+["Enaka trajanju aktivnosti",0,"Ne."],
+["Vedno 1 dan",0,"Ne."]]},
+{id:"b29",les:"gantt",top:"proj",q:"Projekt traja 16 dni, delovnih dni je skupaj 18. Zakaj se številki razlikujeta?",o:[
+["Ker nekatere aktivnosti tečejo hkrati",1,"V primeru SledimPaket teče D hkrati z B in C."],
+["Ker smo se zmotili pri seštevanju",0,"Razlika je pričakovana."],
+["Ker vikendi štejejo zraven",0,"Računamo v delovnih dneh."]]},
+{id:"b30",les:"gantt",top:"proj",q:"Strošek dela: 16 delovnih dni, 8 h na dan, 25 €/h. Koliko?",o:[
+["3.200 €",1,"16 × 8 × 25 = 3.200 €."],
+["2.600 €",0,"To dobiš, če namesto delovnih dni vzameš trajanje 13 dni (napaka iz točkovnika)."],
+["400 €",0,"Pozabil si ure na dan."]]},
+{id:"b31",les:"verval",top:"ver",q:"Verifikacija odgovori na vprašanje:",o:[
+["Ali smo produkt naredili PRAV? (ustreza zahtevam)",1,"Preverimo s testnimi primeri."],
+["Ali smo naredili PRAVI produkt? (reši problem)",0,"To je validacija, preverimo z uporabniki."],
+["Ali je produkt poceni?",0,"Ne."]]},
+{id:"b32",les:"verval",top:"ver",q:"Mojca s SledimPaket hitreje odgovori kupcu. Kaj smo preverili?",o:[
+["Validacijo",1,"Produkt res rešuje uporabnikov problem."],
+["Verifikacijo",0,"Verifikacija bi bila npr. »iskanje vrne pravo pošiljko«."],
+["Retencijo",0,"Retencija je KPI po lansiranju."]]},
+{id:"b33",les:"verval",top:"ver",q:"Healthcare.gov se je ob zagonu sesuval pod obremenitvijo. Kateri primer je to?",o:[
+["Slaba verifikacija – produkt ni deloval pravilno",1,"Gradivo: Healthcare.gov je primer slabe verifikacije."],
+["Slaba validacija – ni reševal pravega problema",0,"Problem (sklenitev zavarovanja) je bil pravi; izvedba ni delovala. Quibi je primer slabe validacije."],
+["Dober MVP",0,"Ne."]]},
+{id:"b34",les:"testi",top:"ver",q:"Test T2: vpišeš neobstoječo številko, pričakuješ »Ni najdeno«, dobiš prazen zaslon. Kaj je rezultat?",o:[
+["Neuspešno – našli smo napako, ki jo popravimo pred lansiranjem",1,"Neuspešen test ni sramota."],
+["Uspešno, ker se aplikacija ni sesula",0,"Dejansko se ne ujema s pričakovanim."],
+["Test je napačen, napačnih vnosov ne testiramo",0,"Testiraj tudi napačne vnose."]]},
+{id:"b35",les:"testi",top:"ver",q:"Koliko težav uporabnosti v povprečju najde en uporabnik (Nielsen in Landauer)?",o:[
+["Približno 31 %",1,"Trije ≈ dve tretjini, pet večino."],
+["Približno 85 %",0,"Toliko najde približno pet uporabnikov."],
+["Vse",0,"Ne."]]},
+{id:"b36",les:"testi",top:"ver",q:"Uporabnik se med testom uporabnosti zatakne. Kaj narediš?",o:[
+["Ne pomagaš – tam je težava; zabeležiš",1,"Korak 3: ne pomagaj."],
+["Takoj mu pokažeš pravi gumb",0,"Potem ne izmeriš težave."],
+["Test prekineš in zamenjaš uporabnika",0,"Ravno zatik je najdragocenejši podatek."]]},
+{id:"b37",les:"asis",top:"ver",q:"Kaj pokaže primerjava AS-IS in TO-BE?",o:[
+["Kaj produkt izboljša: manj korakov, krajši čas, prihranek s številko",1,"SledimPaket: 6 → 4 korakov, 15 min → 1 min, ≈ 19 ur na mesec."],
+["Kako je videti vmesnik",0,"To je UI."],
+["Kdo so konkurenti",0,"To bi bilo v SWOT (nevarnosti)."]]},
+{id:"b38",les:"asis",top:"ver",q:"80 poizvedb na mesec, vsaka prihrani 14 minut. Koliko je prihranka?",o:[
+["≈ 19 ur na mesec",1,"80 × 14 = 1.120 min ≈ 18,7 h."],
+["≈ 80 ur na mesec",0,"Minute je treba deliti s 60."],
+["14 ur na mesec",0,"Ne."]]},
+{id:"b39",les:"produkt",top:"prod",q:"Kateri korak od prototipa do produkta vključuje varna gesla in zaščito osebnih podatkov?",o:[
+["Varnost in GDPR",1,"Varna gesla, pravice dostopa, zaščita osebnih podatkov."],
+["Gostovanje",0,"Strežnik, domena, varnostne kopije."],
+["Vzdrževanje",0,"Popravki, posodobitve, podpora."]]},
+{id:"b40",les:"produkt",top:"prod",q:"»Poliral sem videz, preden je tok deloval.« Kam to zapišeš v retrospektivi?",o:[
+["Stop",1,"Stop = kaj me je oviralo."],
+["Start",0,"Start = kaj bom začel delati."],
+["Continue",0,"Continue = kaj je delovalo."]]},
+{id:"b41",les:"flop",top:"flop",q:"Zakaj Quibi ni uspel? (3 pravilni)",multi:1,o:[
+["Zasnovan za gledanje »na poti«, ljudje pa so bili med pandemijo doma",1,"Slaba validacija predpostavke o uporabniku."],
+["Brezplačne kratke videe so ljudje že imeli na YouTubu in TikToku",1,"Ni rešil problema, ki ga drugi niso že."],
+["Takoj so vložili ogromno denarja namesto majhnega preizkusa",1,"Ni bilo MVP-ja in prostora za popravke."],
+["Strežniki so se sesuli pod obremenitvijo",0,"To je Healthcare.gov."]]},
+{id:"b42",les:"flop",top:"flop",q:"Kateri produkt je bil razvit po slapovnem modelu in celovito testiran šele tik pred zagonom?",o:[
+["Healthcare.gov",1,"Vse naenkrat, nepremakljiv rok, več izvajalcev brez usklajevanja."],
+["Google Glass",0,"Glass ni imel jasnega problema in ciljnega uporabnika."],
+["Humane AI Pin",0,"AI Pin: tehnologija je prehitela potrebo."]]},
+{id:"b43",les:"flop",top:"flop",q:"Kateri pojem najbolje opiše težavo Google Glass?",o:[
+["Persona / validacija – ni bilo jasno, kateri problem rešuje in za koga",1,"Kasneje se je izkazalo, da so uporabni v industriji in logistiki."],
+["Verifikacija – produkt ni deloval po zahtevah",0,"Glavna težava ni bila izvedba."],
+["Gantogram",0,"Ne."]]},
+{id:"b44",les:"flop",top:"flop",q:"Windows Vista: varnostno okno je spraševalo ob skoraj vsakem dejanju. Katero načelo je bilo kršeno?",o:[
+["Uporabnost – dobro UX; ljudje so okno klikali brez branja ali ga izklopili",1,"Test uporabnosti bi to pokazal."],
+["MoSCoW",0,"Ne neposredno."],
+["NPS",0,"NPS je KPI, ne načelo."]]},
+{id:"b45",les:"flop",top:"flop",q:"»Tehnologija je prehitela potrebo uporabnika: produkt so gradili okoli AI, ne okoli problema.« Kateri produkt?",o:[
+["Humane AI Pin",1,"699 $ + naročnina, počasen, pregrevanje; 2025 ugasnjen."],
+["Quibi",0,"Quibi je bil okoli vsebine za telefon."],
+["Windows Vista",0,"Vista je bil naslednik XP."]]},
+{id:"b46",les:"dt",top:"req",q:"Kateri je pravilni vrstni red faz design thinkinga?",o:[
+["Empatija → opredelitev → ideje → prototip → test",1,"Faze se lahko ponavljajo."],
+["Ideje → prototip → empatija → test → opredelitev",0,"Najprej spoznamo uporabnika."],
+["Analiza → načrt → razvoj → test",0,"To je slap."]]},
+{id:"b47",les:"dt",top:"req",q:"V kateri fazi design thinkinga nastane persona?",o:[
+["Empatija",1,"Opazujemo in sprašujemo uporabnike."],
+["Prototip",0,"Prototip pride kasneje."],
+["Test",0,"Test je zadnja faza."]]},
+{id:"b48",les:"dt",top:"req",q:"Kaj naredimo v fazi »Ideje«?",o:[
+["Zberemo čim več možnih rešitev, brez kritike",1,"Npr. aplikacija, SMS, e-pošta, javna stran za sledenje."],
+["Izberemo eno rešitev in jo takoj razvijemo",0,"Izbira in prototip prideta za idejami."],
+["Problem zapišemo v enem stavku",0,"To je opredelitev."]]},
+{id:"b49",les:"zahteve",top:"req",q:"Katera zahteva je nefunkcionalna?",o:[
+["Rezultat iskanja se prikaže v manj kot 2 sekundah.",1,"Pove, KAKO DOBRO sistem deluje."],
+["Uporabnik poišče pošiljko po številki.",0,"Pove, KAJ sistem naredi – funkcionalna."],
+["Dispečer dodeli pošiljko vozniku.",0,"Funkcionalna."]]},
+{id:"b50",les:"zahteve",top:"req",q:"Zakaj je »Aplikacija mora biti hitra« slaba zahteva?",o:[
+["Ni preverljiva",1,"Dobro: »Seznam se prikaže v največ 2 s pri 1.000 pošiljkah.«"],
+["Ker je funkcionalna",0,"Je nefunkcionalna; težava je preverljivost."],
+["Ker je prekratka",0,"Dolžina ni merilo."]]},
+{id:"b51",les:"swot",top:"req",q:"Kateri SWOT dejavniki so notranji?",o:[
+["Prednosti in slabosti",1,"Nanje vplivamo sami."],
+["Priložnosti in nevarnosti",0,"Ta dva sta zunanja (trg, konkurenca, zakonodaja)."],
+["Prednosti in priložnosti",0,"To sta pozitivna, ne notranja."]]},
+{id:"b52",les:"swot",top:"req",q:"»Strožja pravila GDPR« – kam spada v SWOT?",o:[
+["Nevarnost (T)",1,"Zunanje in negativno."],
+["Slabost (W)",0,"Slabost je notranja, npr. en sam razvijalec."],
+["Priložnost (O)",0,"Ni pozitivno."]]},
+{id:"b53",les:"trikot",top:"req",q:"Rok je fiksen, naročnik želi še SMS obvestila. Kaj narediš?",o:[
+["Funkcijo prestaviš v naslednjo različico (Should) ali dodaš denar za razvijalca",1,"Čas je fiksen, prilagodi se obseg ali stroški."],
+["Funkcijo dodaš in rok ostane, nič drugega se ne spremeni",0,"Krši projektni trikotnik."],
+["Znižaš kakovost",0,"Kakovost je v sredini trikotnika; ni vzvod."]]},
+{id:"b54",les:"tveg",top:"risk",q:"Tveganje ima verjetnost 4 in vpliv 4. Ocena in raven?",o:[
+["16, visoko",1,"4 × 4 = 16; 10–25 je visoko."],
+["8, srednje",0,"Ocena je zmnožek, ne vsota."],
+["16, srednje",0,"Srednje je 5–9."]]},
+{id:"b55",les:"tveg",top:"risk",q:"Ocena tveganja je 9. Katera raven?",o:[
+["Srednje",1,"5–9 je srednje."],
+["Visoko",0,"Visoko je od 10 naprej."],
+["Nizko",0,"Nizko je 1–4."]]},
+{id:"b56",les:"tveg",top:"risk",q:"Kateri ukrep zmanjša VPLIV tveganja »izpad strežnika«?",o:[
+["Varnostne kopije",1,"Izpad se lahko zgodi, a škoda je manjša."],
+["Test s 5 uporabniki",0,"Ta zmanjša verjetnost, da produkta ne bodo uporabljali."],
+["Tedenski sprinti",0,"Ti so za zamude razvoja."]]},
+{id:"b57",les:"utez",top:"risk",q:"X ima oceni 4 (60 %) in 2 (40 %), Y pa 3 in 5. Katero izbereš?",o:[
+["Y (3,8 proti 3,2)",1,"X = 2,4 + 0,8 = 3,2; Y = 1,8 + 2,0 = 3,8."],
+["X (3,2 proti 3,8)",0,"Zmaga večja vsota."],
+["Sta enaki",0,"Ne."]]},
+{id:"b58",les:"utez",top:"risk",q:"Koliko mora biti vsota uteži pri uteženem točkovanju?",o:[
+["100 %",1,"Vsaki možnosti nato damo oceno 1–5 pri vsakem kriteriju."],
+["Poljubno",0,"Ne."],
+["5",0,"5 je najvišja ocena, ne vsota uteži."]]},
+{id:"b59",les:"utez",top:"risk",q:"Zakaj morajo biti uteži utemeljene?",o:[
+["Ker sprememba uteži lahko spremeni zmagovalca",1,"Pri uteži hitrosti 70 % bi zmagala Figma namesto Power Apps."],
+["Ker jih preveri GDPR",0,"Ne."],
+["Ker se ocene ne smejo ponavljati",0,"Ne."]]},
+{id:"b60",les:"kpi",top:"kpi",q:"1.500 obiskovalcev, 90 registracij. Konverzija?",o:[
+["6 %",1,"90 ÷ 1.500 × 100 % = 6 %."],
+["16,7 %",0,"Deliš v napačno smer."],
+["0,6 %",0,"Pozabil si množiti s 100."]]},
+{id:"b61",les:"kpi",top:"kpi",q:"80 odgovorov: 36 promotorjev, 24 pasivnih, 20 kritikov. NPS?",o:[
+["+20",1,"45 % − 25 % = +20."],
+["+16",0,"NPS je razlika odstotkov, ne števil."],
+["+40",0,"Pasivni ne štejejo kot promotorji."]]},
+{id:"b62",les:"kpi",top:"kpi",q:"Kdo je pri NPS promotor in kdo kritik?",o:[
+["Promotor 9–10, kritik 0–6",1,"Pasivni (7–8) ne vplivajo na rezultat, štejejo pa v skupno število."],
+["Promotor 7–10, kritik 0–3",0,"Ne."],
+["Promotor 10, kritik 0",0,"Ne."]]},
+{id:"b63",les:"kpi",top:"kpi",q:"Kateri KPI pove, ali se uporabniki vračajo?",o:[
+["Retencija",1,"Aktivni po N dneh ÷ vsi novi × 100 %."],
+["Konverzija",0,"Ta pove, koliko obiskovalcev postane uporabnikov."],
+["Število prenosov",0,"Samo po sebi ne pove, ali produkt rešuje problem."]]},
+{id:"b64",les:"start",top:"prod",q:"Koliko točk prinese posamezni del kolokvija?",o:[
+["A 20 t, B 40 t, C 40 t",1,"Skupaj 100 točk, 90 minut."],
+["A 40 t, B 40 t, C 20 t",0,"Esej je vreden 40 t."],
+["Vsak del 33 t",0,"Ne."]]},
+{id:"b65",les:"start",top:"prod",q:"Koliko točk potrebuješ za pozitivno oceno (6)?",o:[
+["50",1,"50–59 zadostno (6)."],
+["60",0,"60 je že dobro (7)."],
+["40",0,"Ne."]]}
+];
+
+/* Odprta vprašanja: q, pts, a (vzorčni odgovor), r (točkovnik) */
+var OPEN=[
+{id:"o1",les:"ux",src:"K",pts:4,q:"V čem se razlikujeta UX in UI? Za vsakega navedi en primer.",a:"<b>UX</b> je uporabniška izkušnja: ali uporabnik doseže cilj hitro in brez zmede (npr. pošiljko najde v dveh korakih). <b>UI</b> je videz vmesnika: barve, pisave, gumbi (npr. primarni gumb je vedno oranžen).",r:[["Pravilna razlika",2],["Primer za UX in za UI",2]]},
+{id:"o2",les:"verval",src:"K",pts:4,q:"Pojasni razliko med verifikacijo in validacijo produkta.",a:"<b>Verifikacija</b>: ali smo produkt naredili <i>prav</i> – ustreza zahtevam in kriterijem sprejemljivosti; preverimo s testnimi primeri. <b>Validacija</b>: ali smo naredili <i>pravi</i> produkt – rešuje uporabnikov problem; preverimo z uporabniki.",r:[["Verifikacija pravilno",2],["Validacija pravilno",2]]},
+{id:"o3",les:"mvp",src:"K",pts:4,q:"Kaj je MVP? Navedi, katera bi bila MVP funkcija aplikacije za sledenje pošiljk.",a:"MVP je najmanjša različica produkta, ki že reši uporabnikov problem. Primer: iskanje pošiljke po številki in prikaz zadnjega statusa.",r:[["Definicija MVP",2],["Ustrezna MVP funkcija",2]]},
+{id:"o4",les:"zahteve",src:"K",pts:4,q:"Zapiši eno funkcionalno in eno nefunkcionalno zahtevo za aplikacijo za naročanje malice.",a:"Funkcionalna: »Učenec izbere malico za naslednji teden.« Nefunkcionalna: »Jedilnik se naloži v manj kot 2 sekundah« ali »Aplikacija deluje na telefonih Android in iOS.«",r:[["Funkcionalna zahteva",2],["Nefunkcionalna, ki je preverljiva",2]]},
+{id:"o5",les:"hevr",src:"K",pts:4,q:"Naštej tri hevristike uporabnosti in za vsako navedi primer.",a:"Vidnost stanja sistema (»Shranjujem …«), jezik uporabnika (»Na poti« namesto kode), preprečevanje napak (izbira datuma s koledarjem). Pravilne so tudi: doslednost, nadzor in razveljavitev, prepoznavanje namesto pomnjenja.",r:[["Ena hevristika s primerom (1 t)",1],["Druga hevristika s primerom (skupaj 3 t)",2],["Tretja hevristika s primerom (skupaj 4 t)",1]]},
+{id:"o6",les:"persona",src:"P",pts:4,q:"Kaj opisuje persona in zakaj jo potrebujemo?",a:"Persona je opis tipičnega uporabnika: kdo je, kaj želi doseči, kaj ga moti in v kakšnih okoliščinah uporablja produkt. Potrebujemo jo, da odločitve o funkcijah in dizajnu sprejemamo za konkretnega uporabnika. Primer: Mojca potrebuje status pošiljke v 10 sekundah na telefonu, zato je iskanje na prvem zaslonu.",r:[["Kaj opisuje",2],["Zakaj jo potrebujemo (s primerom)",2]]},
+{id:"o7",les:"proto",src:"P",pts:4,q:"Zakaj začnemo prototip na nizki stopnji zvestobe?",a:"Skica ali wireframe nastane v nekaj minutah in jo je poceni spremeniti. Tako hitro preverimo tok in postavitev, preden vložimo čas v barve, podrobnosti in kodo. Višja ko je stopnja zvestobe, dražje so spremembe.",r:[["Hitro in poceni spreminjanje",2],["Najprej preverimo tok/postavitev, nato podrobnosti",2]]},
+{id:"o8",les:"agile",src:"P",pts:4,q:"Kdaj je primeren slapovni model in kdaj agilni pristop?",a:"Slapovni model je primeren, ko so zahteve znane in stabilne vnaprej (npr. sistem po točno določenem predpisu). Agilni pristop je primeren, ko se zahteve še oblikujejo in želimo sproti upoštevati povratne informacije uporabnikov; gradimo v kratkih iteracijah, po vsaki nekaj deluje.",r:[["Slap: stabilne zahteve",2],["Agilno: zahteve se oblikujejo, iteracije",2]]},
+{id:"o9",les:"zgodba",src:"P",pts:4,q:"Zapiši uporabniško zgodbo s tremi kriteriji sprejemljivosti.",a:"»Kot vodja nabave želim prejeti obvestilo, ko je pošiljka dostavljena, da kupcu takoj potrdim prejem.« Kriteriji: obvestilo pride najkasneje 1 minuto po dostavi; vsebuje številko pošiljke in čas dostave; obvestila lahko izklopim v nastavitvah.",r:[["Oblika Kot … želim …, da …",1],["Trije kriteriji",2],["Kriteriji so preverljivi",1]]},
+{id:"o10",les:"ocena",src:"P",pts:4,q:"Kako izračunaš oceno stroškov razvoja?",a:"Vsaki nalogi oceniš ure (npr. z velikostmi XS–XL), ure sešteješ in pomnožiš z urno postavko, nato prišteješ druge stroške (licence, gostovanje, domena). Primer: 46 h × 25 €/h = 1.150 € + 75 € = 1.225 €.",r:[["Ure × urna postavka",2],["Prišteti drugi stroški",1],["Primer",1]]},
+{id:"o11",les:"testi",src:"P",pts:4,q:"Zakaj za test uporabnosti zadošča manjše število uporabnikov?",a:"Po modelu Nielsena in Landauerja en uporabnik najde približno 31 % težav, trije približno dve tretjini, pet pa večino. Vsak nadaljnji uporabnik odkrije vedno manj novih težav, zato je bolje testirati večkrat z manjšimi skupinami in vmes popravljati.",r:[["Številke (31 %, 3, 5)",2],["Vsak naslednji najde manj novega → večkrat v manjših skupinah",2]]},
+{id:"o12",les:"asis",src:"P",pts:4,q:"Kako s primerjavo AS-IS in TO-BE pokažeš vrednost produkta?",a:"Narišemo proces danes (AS-IS) in proces z našim produktom (TO-BE) ter primerjamo število korakov, čas in udeležence. Prihranek izrazimo s številko. SledimPaket: 6 → 4 korakov, odgovor v 1 minuti namesto 15; pri 80 poizvedbah na mesec ≈ 19 ur prihranka.",r:[["AS-IS / TO-BE pomen",2],["Primerjava in prihranek s številko",2]]},
+{id:"o13",les:"dt",src:"P",pts:5,q:"Naštej pet faz design thinkinga in na kratko opiši vsako.",a:"Empatija (spoznamo uporabnika), opredelitev (problem zapišemo v enem stavku), ideje (zberemo čim več rešitev), prototip (najboljšo idejo hitro in poceni prikažemo), test (prototip preizkusimo z uporabniki). Faze se lahko ponavljajo.",r:[["Vsaka faza s pravilnim opisom (5 × 1 t)",5]]},
+{id:"o14",les:"zahteve",src:"P",pts:4,q:"V čem se razlikujeta funkcionalna in nefunkcionalna zahteva? Navedi primer vsake.",a:"Funkcionalna pove, kaj sistem naredi (uporabnik poišče pošiljko po številki). Nefunkcionalna pove, kako dobro to naredi (rezultat se prikaže v manj kot 2 sekundah). Obe morata biti preverljivi.",r:[["Razlika",2],["Primera",2]]},
+{id:"o15",les:"swot",src:"P",pts:4,q:"Kateri dejavniki SWOT analize so notranji in kateri zunanji?",a:"Notranji sta prednosti in slabosti – nanje vplivamo sami. Zunanji sta priložnosti in nevarnosti – prihajata iz okolja (trg, konkurenca, zakonodaja).",r:[["Notranji: S, W",2],["Zunanji: O, T",2]]},
+{id:"o16",les:"trikot",src:"P",pts:4,q:"Rok je fiksen, naročnik pa želi dodatno funkcijo. Kaj lahko narediš glede na projektni trikotnik?",a:"Ker se čas ne sme spremeniti, se mora prilagoditi obseg ali stroški: funkcijo prestavimo v naslednjo različico ali umaknemo manj pomembno funkcijo (MoSCoW), ali pa dodamo ljudi, kar poveča stroške.",r:[["Prilagodi se obseg ali stroški",2],["Konkreten ukrep (MoSCoW / več ljudi)",2]]},
+{id:"o17",les:"produkt",src:"P",pts:4,q:"Naštej pet korakov od prototipa do pravega produkta.",a:"Razvoj (prava aplikacija, Git), varnost in GDPR (gesla, pravice dostopa, osebni podatki), gostovanje (strežnik, domena, varnostne kopije), vzdrževanje (popravki, posodobitve, podpora), merjenje (kdo uporablja, katere funkcije, kje odneha).",r:[["Vsaj 4 koraki",3],["Vseh 5",1]]},
+{id:"o18",les:"scrum",src:"P",pts:4,q:"Primerjaj Scrum in Kanban.",a:"<b>Scrum</b>: sprinti 1–4 tedne, vloge Product Owner, Scrum Master, razvijalci; ključni artefakt product in sprint backlog; primeren za nov produkt z mejniki. <b>Kanban</b>: neprekinjen tok, vloge niso predpisane, tabla z omejitvijo WIP; primeren za podporo, vzdrževanje in delo posameznika.",r:[["Ritem in vloge",2],["Artefakt in primernost",2]]}
+];
+
+/* Kartice: [tema, pojem, razlaga] */
+var CARDS=[
+["ux","UX","Uporabniška izkušnja: ali uporabnik doseže cilj hitro in brez zmede. Merimo uspešnost, čas, napake."],
+["ux","UI","Uporabniški vmesnik: barve, pisave, gumbi, postavitev. Merimo berljivost, kontrast, doslednost."],
+["ux","Persona","Opis tipičnega uporabnika: kdo je, kaj želi, kaj ga moti, v kakšnih okoliščinah uporablja produkt."],
+["ux","Scenarij","Konkretna situacija uporabe. Mojca med sestankom na telefonu vpiše številko in vidi status."],
+["ux","Uporabniški tok","Zaporedje zaslonov od vstopa do cilja. Manj korakov = boljša izkušnja."],
+["ux","Wireframe","Shematski prikaz zaslona brez barv (sivi bloki): postavitev in tok."],
+["ux","4 stopnje zvestobe","Skica → wireframe → interaktivni prototip → koda. Višja stopnja = dražje spreminjanje."],
+["ux","Hevristika uporabnosti","Splošno načelo dobrega vmesnika (Nielsenovih 10)."],
+["ux","Vidnost stanja sistema","Uporabnik ve, kaj se dogaja. »Shranjujem …«"],
+["ux","Jezik uporabnika","Besede uporabnika, ne programerja. »Na poti« namesto »STATUS_2«."],
+["ux","Nadzor in razveljavitev","Napako lahko popraviš. »Prekliči pošiljko« v 10 min."],
+["ux","Doslednost","Isto je povsod enako. Primarni gumb je vedno iste barve."],
+["ux","Preprečevanje napak","Napaka sploh ne nastane. Izbira datuma s koledarjem."],
+["ux","Prepoznavanje, ne pomnjenje","Možnosti so vidne. Ponujeni zadnji naslovi."],
+["ux","Dostopnost (številke)","Kontrast ≥ 4,5 : 1, gumbi ≥ 44 px, oznake ob poljih, pomen ne samo z barvo."],
+["ux","Vizualna podoba (številke)","Največ 2 pisavi, besedilo ≥ 16 px, 3–5 barv, rdeča samo za napake, en primarni gumb na zaslon."],
+["agile","Slapovni model","Vse zahteve vnaprej; analiza → načrt → razvoj → test. Uporabnik vidi produkt šele na koncu."],
+["agile","Agilni pristop","Kratke iteracije, po vsaki deluje prirastek; načrt se sproti spreminja."],
+["agile","Scrum","Sprinti 1–4 tedne; Product Owner, Scrum Master, razvijalci; product in sprint backlog."],
+["agile","Kanban","Neprekinjen tok, vloge niso predpisane, tabla z omejitvijo WIP. Za podporo in delo posameznika."],
+["agile","Extreme Programming","Kratke iteracije, stranka in razvijalci v parih, avtomatski testi. Za kodo z visoko kakovostjo."],
+["agile","Scrum cikel","Product backlog → planiranje sprinta → sprint z dnevnim pregledom → pregled prirastka → retrospektiva."],
+["agile","Sprint","Časovno omejen cikel razvoja (1–4 tedne). Ko delaš sam: 1 teden."],
+["agile","Backlog","Razvrščen seznam vseh zahtev za produkt."],
+["agile","WIP","Delo v teku; Kanban ga omeji (sam: največ 2 nalogi)."],
+["agile","Uporabniška zgodba","Kot [vloga] želim [funkcija], da [korist]."],
+["agile","Kriterij sprejemljivosti","Pogoj, ki pove, kdaj je zgodba končana."],
+["agile","MVP","Minimalni sposobni produkt: najmanjša različica, ki že reši problem (= Must)."],
+["agile","MoSCoW","Must (nujno = MVP), Should (pomembno), Could (lepo bi bilo), Won't (ne zdaj)."],
+["proj","Velikosti XS–XL","XS 1 h, S 2–3 h, M 4–6 h, L 8–12 h, XL > 12 h → razdeli."],
+["proj","Ocena stroškov","Ure na zgodbo × urna postavka + licence, gostovanje, domena."],
+["proj","Gantogram","Časovni prikaz aktivnosti projekta kot vodoravnih stolpcev."],
+["proj","Predhodnik","Aktivnost, ki mora biti končana, preden se naslednja začne."],
+["proj","Začetek aktivnosti","Največji konec vseh predhodnikov (brez predhodnika: 0)."],
+["proj","Konec aktivnosti","Začetek + trajanje."],
+["proj","Trajanje projekta","Največji konec med vsemi aktivnostmi."],
+["proj","Kritična pot","Najdaljše zaporedje odvisnih aktivnosti; določa trajanje projekta. Rezerva = 0."],
+["proj","Rezerva","Najkasnejši dovoljeni začetek − izračunani začetek."],
+["proj","Mejnik","Pomemben dogodek brez trajanja, npr. lansiranje."],
+["proj","Strošek dela","Vsi delovni dnevi × ure na dan × urna postavka (NE trajanje projekta!)."],
+["ver","Verifikacija","Ali smo produkt naredili PRAV? Zahteve, testni primeri."],
+["ver","Validacija","Ali smo naredili PRAVI produkt? Reši problem, test z uporabniki."],
+["ver","Testni primer","ID, koraki, pričakovano, dejansko, rezultat (uspešno/neuspešno)."],
+["ver","Test uporabnosti: 5 korakov","Naloga → glasno razmišljanje → ne pomagaj → meri → popravi."],
+["ver","Nielsen in Landauer","1 uporabnik ≈ 31 % težav, 3 ≈ dve tretjini, 5 večino. Za projekt zadoščajo 3."],
+["ver","AS-IS / TO-BE","Proces danes / proces z našim produktom. Primerjamo korake, čas, prihranek."],
+["prod","Od prototipa do produkta","Razvoj (Git) · varnost in GDPR · gostovanje · vzdrževanje · merjenje."],
+["prod","Start · Stop · Continue","Retrospektiva: kaj začnem, kaj me je oviralo, kaj je delovalo."],
+["prod","Poročilo za nadaljnji razvoj","Povzetek, odzivi, predlogi (MoSCoW), priporočila, ocena naslednje faze, refleksija."],
+["flop","Quibi (2020)","1,75 mrd $, < 1 leto. Za »na poti«, ljudje doma; konkurenca brezplačna; brez deljenja; ni MVP."],
+["flop","Healthcare.gov (2013)","Sesuval se je 1. dan. Slap, test šele pred zagonom, obremenitev, več izvajalcev. Slaba verifikacija."],
+["flop","Google Glass (2013)","1.500 $, kamera = zasebnost, ni jasnega problema in ciljnega uporabnika."],
+["flop","Windows Vista (2007)","Počasen na starih računalnikih, nenehna opozorila, gonilniki niso delovali, premalo preizkušen."],
+["flop","Humane AI Pin (2024)","699 $ + naročnina, počasen in napačen, projekcija slabo vidna; tehnologija pred potrebo."],
+["req","Design thinking","Empatija → opredelitev → ideje → prototip → test (faze se ponavljajo)."],
+["req","Funkcionalna zahteva","KAJ sistem naredi. Preverimo s testnim primerom."],
+["req","Nefunkcionalna zahteva","KAKO DOBRO sistem deluje (hitrost, varnost, dostopnost). Preverimo z merjenjem."],
+["req","Dobra zahteva","Jasna, preverljiva, ena sama razlaga."],
+["req","SWOT","Notranje: prednosti (S), slabosti (W). Zunanje: priložnosti (O), nevarnosti (T)."],
+["req","Projektni trikotnik","Obseg, čas, stroški; v sredini kakovost. Spremeniš enega → prilagodi se vsaj še eden."],
+["risk","Ocena tveganja","Verjetnost × vpliv (oba 1–5)."],
+["risk","Ravni tveganja","1–4 nizko, 5–9 srednje, 10–25 visoko."],
+["risk","Ukrep za tveganje","Zmanjša verjetnost (npr. test z uporabniki) ali vpliv (npr. varnostne kopije)."],
+["risk","Uteženo točkovanje","Kriteriji z utežmi (vsota 100 %), ocene 1–5, ocena × utež, seštej, zmaga največja vsota."],
+["kpi","KPI","Ključni kazalnik uspešnosti; mora biti povezan s ciljem produkta."],
+["kpi","Konverzija","Uporabniki, ki naredijo dejanje ÷ vsi obiskovalci × 100 %."],
+["kpi","Retencija","Aktivni po N dneh ÷ vsi novi uporabniki × 100 %."],
+["kpi","DAU/MAU","Povprečni dnevni aktivni ÷ mesečni aktivni × 100 %."],
+["kpi","NPS","% promotorjev (9–10) − % kritikov (0–6). Od −100 do +100. Pasivni štejejo v skupno število."]
+];
+
+/* Neuspešni produkti */
+var FLOPS=[
+{id:"quibi",n:"Quibi",y:2020,w:"pretočna aplikacija s kratkimi videi",c:"#c8573f",st:[["1,75 mrd $","zbranega denarja"],["< 1 leto","delovanja"],["le telefon","brez TV in deljenja"]],
+ d:"Kratke serije in filmi v epizodah do 10 minut, samo za telefon. Zagon aprila 2020, ukinitev decembra 2020.",
+ why:[["Zasnovan za gledanje »na poti«, ob zagonu pa so bili ljudje zaradi pandemije doma in gledali TV.","Validacija / persona","Predpostavke o uporabniku niso preverili."],["Kratke brezplačne videe so uporabniki že imeli na YouTubu in TikToku, Quibi pa je zahteval naročnino.","Validacija","Ni reševal problema, ki ga drugi ne bi že."],["Videov ni bilo mogoče deliti ali gledati na TV.","Persona / test uporabnosti","Uporabniki bi to povedali že na testu."],["Takoj so vložili ogromno denarja, ni bilo prostora za popravke.","MVP / agilni razvoj","Majhen preizkus bi pravočasno pokazal napake."]]},
+{id:"hc",n:"Healthcare.gov",y:2013,w:"državni zdravstveni portal v ZDA",c:"#5878a8",st:[["1. dan","le nekaj prijav"],["mesece","popravljanja"],["test","šele pred zagonom"]],
+ d:"Portal za primerjavo in sklenitev zdravstvenega zavarovanja. Ob zagonu oktobra 2013 se je sesuval pod obremenitvijo.",
+ why:[["Razvoj po slapovnem modelu: vse naenkrat, z nepremakljivim rokom.","Agilni razvoj","Kratke iteracije bi dale delujoče dele prej."],["Celoten sistem so preizkusili šele tik pred zagonom.","Verifikacija","Testni primeri sproti bi našli napake."],["Niso upoštevali, koliko uporabnikov bo hkrati obiskalo stran.","Nefunkcionalne zahteve / tveganja","Zahteva o obremenitvi ni bila zapisana in preverjena."],["Dele so gradili različni izvajalci brez usklajevanja.","Tveganja","Tveganje bi morali oceniti in obvladati."]]},
+{id:"glass",n:"Google Glass",y:2013,w:"pametna očala",c:"#2d7b74",st:[["1.500 $","cena prve različice"],["kamera","skrbi za zasebnost"],["?","kateri problem rešuje"]],
+ d:"Očala z zaslonom in kamero za obvestila, navigacijo in fotografiranje. Potrošniška različica ni uspela; 2023 so ukinili tudi poslovno.",
+ why:[["Ni bilo jasno, kateri problem rešujejo, ki ga telefon ne reši že sam.","Validacija","Ni pravega problema = ni pravega produkta."],["Kamera na obrazu je delovala kot vdor v zasebnost; lokali so jih prepovedali.","Tveganja / empatija","Odziv okolice bi pokazala faza empatije."],["Cena je bila za večino previsoka.","Persona","Ciljni uporabnik ni bil določen."],["Predstavili so jih široki javnosti, preden so našli ciljnega uporabnika (kasneje: industrija, logistika).","Persona / MVP","Najprej persona in majhen MVP za eno skupino."]]},
+{id:"vista",n:"Windows Vista",y:2007,w:"operacijski sistem",c:"#6a5a94",st:[["počasen","na starih računalnikih"],["okna","nenehna opozorila"],["gonilniki","niso delovali"]],
+ d:"Naslednik Windows XP z obljubo boljše varnosti in sodobnega videza. Podjetja so ostala pri XP do Windows 7.",
+ why:[["Potreboval je zmogljivejše računalnike, kot jih je imela večina.","Nefunkcionalne zahteve / persona","Zahteve niso upoštevale opreme uporabnikov."],["Varnostno okno je spraševalo ob skoraj vsakem dejanju; ljudje so ga klikali brez branja.","Test uporabnosti / hevristike","Test bi pokazal, da okno ne deluje."],["Ob izidu tiskalniki in programi niso delovali (gonilniki).","Verifikacija","Ni bil preizkušen na obstoječi opremi."],["Izšel je z zamudo in kljub temu premalo preizkušen.","Agilni razvoj / tveganja","Manjši prirastki, sproti testirani."]]},
+{id:"pin",n:"Humane AI Pin",y:2024,w:"AI naprava brez zaslona",c:"#d9922c",st:[["699 $","+ naročnina"],["počasen","AI se pregreva"],["2025","naprave ugasnjene"]],
+ d:"Naprava, pripeta na oblačila: glasovno upravljanje, projekcija na dlani. Zelo slabe ocene; 2025 so naprave prenehale delovati.",
+ why:[["Odgovori AI so bili počasni in pogosto napačni, pregrevanje, slaba baterija.","Verifikacija / nefunkcionalne zahteve","Ni dosegel zahtev za hitrost in zanesljivost."],["Večino nalog je telefon opravil hitreje in bolje.","Validacija","Uporabniki niso vedeli, zakaj bi ga potrebovali."],["Projekcija na dlani je bila na soncu slabo vidna.","UX / test uporabnosti","Test v realnih okoliščinah bi to pokazal."],["Gradili so okoli AI, ne okoli problema.","Design thinking (empatija)","Začeti bi morali pri uporabniku."]]}
+];
+
+/* ================= HELPERS ================= */
+function $(id){return document.getElementById(id);}
+function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function nf(x,d){if(d==null)d=2;var neg=x<0;x=Math.abs(x);var s=(Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);if(s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");var p=s.split("."),i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return (neg&&+s!==0?"−":"")+i+(p[1]?","+p[1]:"");}
+function eur(x){return nf(x,2)+" €";}
+function pnum(s){s=String(s==null?"":s).replace(/[\s€%h]/g,"").replace(/[−–]/g,"-").replace(/^\+/,"");if(!s)return null;
+  if(s.indexOf(",")>=0)s=s.replace(/\./g,"").replace(",",".");else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+  var x=parseFloat(s);return isNaN(x)||!/^-?[\d.]+$/.test(s)?null:x;}
+function pl(n,f){n=Math.abs(n)%100;return n===1?f[0]:n===2?f[1]:(n===3||n===4)?f[2]:f[3];}
+function wHead(t){return '<div class="wh">'+t+'</div>';}
+var W={};
+
+/* ================= STATE ================= */
+var KEY="nrpit:v1";
+var ST=(function(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}return d||{};})();
+["done","bank","open","cards","genDone"].forEach(function(k){if(!ST[k]||typeof ST[k]!=="object")ST[k]={};});
+if(typeof ST.xp!=="number")ST.xp=0;if(typeof ST.gen!=="number")ST.gen=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
+function addXP(n){ST.xp+=n;save();toast("+"+n+" XP");qsa("[data-xp]").forEach(function(x){x.textContent=ST.xp;});}
+function toast(t){var b=$("toasts");if(!b)return;var d=document.createElement("div");d.className="toast";d.textContent=t;b.appendChild(d);setTimeout(function(){d.remove();},1800);}
+function celebrate(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var c=$("confetti"),x=c.getContext("2d"),W2=c.width=innerWidth,H=c.height=innerHeight,P=[],cols=["#1f5eff","#ff9f1c","#12b886","#ef476f","#7c5cff"];
+  for(var i=0;i<120;i++)P.push({x:W2/2,y:H*0.4,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,s:4+Math.random()*5,c:pick(cols),r:Math.random()*6});
+  var t=0;(function f(){x.clearRect(0,0,W2,H);P.forEach(function(p){p.vy+=0.35;p.x+=p.vx;p.y+=p.vy;p.r+=0.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6);x.restore();});if(++t<110)requestAnimationFrame(f);else x.clearRect(0,0,W2,H);})();
+}
+
+var ORDER=[],LTITLE={},LUNIT={};
+UNITS.forEach(function(u,ui){u.ls.forEach(function(l){ORDER.push(l[0]);LTITLE[l[0]]=l[1];LUNIT[l[0]]=ui;});});
+
+/* ================= POT ================= */
+var ZZ=[0,60,90,60,0,-60,-90,-60];
+function renderPath(){
+  var done=ORDER.filter(function(id){return ST.done[id];}).length,cur=ORDER.filter(function(id){return !ST.done[id];})[0];
+  var bank=BANK.length,bok=Object.keys(ST.bank).filter(function(k){return ST.bank[k]===1;}).length;
+  var pct=Math.round(done/ORDER.length*100);
+  $("ring").style.setProperty("--p",pct);$("ringN").textContent=done+"/"+ORDER.length;
+  $("startBtn").href="#l-"+(cur||ORDER[0]);$("startBtn").textContent=done?"Nadaljuj":"Začni";
+  $("startSub").textContent=cur?"Naslednja: "+LTITLE[cur]:"Vse lekcije opravljene – na generalko!";
+  $("stats").innerHTML=[["lekcij opravljenih",done+" / "+ORDER.length],["pravilnih vprašanj",bok+" / "+bank],["rešenih računskih",ST.gen],["najboljša generalka",ST.best!=null?nf(ST.best,1)+" t":"–"]].map(function(s){return '<div><b>'+s[1]+'</b><span>'+s[0]+'</span></div>';}).join("");
+  var n=0;
+  $("path").innerHTML=UNITS.map(function(u,ui){
+    var ud=u.ls.filter(function(l){return ST.done[l[0]];}).length;
+    return '<section class="unit u'+(ui%5)+'"><header><div><span class="eyebrow">Enota '+ui+'</span><h3>'+u.t+'</h3><p>'+u.s+'</p></div><b class="ucount">'+ud+'/'+u.ls.length+'</b></header><div class="nodes">'+u.ls.map(function(l){
+      var k=n++,st=ST.done[l[0]]?"done":l[0]===cur?"cur":"";
+      return '<a class="node '+st+'" href="#l-'+l[0]+'" style="--x:'+ZZ[k%8]+'px"><span class="dot">'+(st==="done"?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':l[3]?'<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>':'<b>'+(k+1)+'</b>')+'</span><span class="nl"><b>'+l[1]+'</b><em>'+l[2]+'</em></span>'+(st==="cur"?'<span class="bub">Začni</span>':'')+'</a>';}).join("")+'</div></section>';}).join("")+
+    '<section class="unit practice"><header><div><span class="eyebrow">Vaja</span><h3>Utrjevanje</h3><p>Ko predelaš lekcije, vadi tukaj.</p></div></header><div class="plinks">'+[["banka","Vprašanja","z razlago vseh odgovorov in odprta vprašanja"],["lab","Računske naloge","generator novih primerov za del B"],["kartice","Kartice","pojmi za hitro ponavljanje"],["generalka","Generalka","celoten kolokvij na čas"],["svinglci","Švinglci","vse na eni strani"]].map(function(p){return '<a href="#'+p[0]+'"><b>'+p[1]+'</b><span>'+p[2]+'</span></a>';}).join("")+'</div></section>';
+}
+
+/* ================= LEKCIJE ================= */
+function mountWidgets(root){qsa("[data-w]",root).forEach(function(e){if(e.dataset.mounted)return;e.dataset.mounted="1";var f=W[e.dataset.w];if(f){try{f(e);}catch(err){e.innerHTML='<span class="badt">Prikaz se ni naložil: '+esc(err.message)+'</span>';if(window.console)console.error(err);}}});}
+function openLesson(id){
+  var art=document.querySelector('#lessons article[data-id="'+id+'"]');if(!art){location.hash="#pot";return;}
+  showView("lekcija");
+  var i=ORDER.indexOf(id),prev=ORDER[i-1],next=ORDER[i+1],qs=BANK.filter(function(q){return q.les===id;});
+  $("lTitle").textContent=LTITLE[id];
+  var body=$("lBody");body.innerHTML="";var c=art.cloneNode(true);body.appendChild(c);
+  var foot=document.createElement("div");foot.className="lfoot";
+  foot.innerHTML=(qs.length?'<h4>Preveri se</h4><div class="lq"></div>':'')+'<button class="btn big" data-a="fin">'+(ST.done[id]?"Lekcija opravljena ✓":"Končaj lekcijo")+'</button><div class="lnav">'+(prev?'<a class="btn ghost" href="#l-'+prev+'">← '+LTITLE[prev]+'</a>':'<span></span>')+(next?'<a class="btn ghost" href="#l-'+next+'">'+LTITLE[next]+' →</a>':'<a class="btn ghost" href="#generalka">Na generalko →</a>')+'</div>';
+  body.appendChild(foot);
+  if(qs.length){var lq=foot.querySelector(".lq");qs.forEach(function(q){lq.appendChild(buildQ(q));});}
+  foot.querySelector('[data-a="fin"]').onclick=function(){if(!ST.done[id]){ST.done[id]=1;save();addXP(10);celebrate();this.textContent="Lekcija opravljena ✓";}if(next)setTimeout(function(){location.hash="#l-"+next;},700);};
+  mountWidgets(body);window.scrollTo(0,0);onScroll();
+}
+function onScroll(){var b=$("lProg");if(!b||document.body.dataset.view!=="lekcija")return;var h=document.documentElement,p=h.scrollTop/((h.scrollHeight-h.clientHeight)||1);b.style.width=Math.min(100,p*100)+"%";}
+addEventListener("scroll",onScroll,{passive:true});
+
+/* ================= VPRAŠANJA ================= */
+function ncorr(q){return q.o.filter(function(o){return o[1];}).length;}
+function buildQ(q){
+  var d=document.createElement("div");d.className="q";var n=ncorr(q),prev=ST.bank[q.id];
+  d.innerHTML='<p class="qs"><span class="qtag">'+esc(TOP[q.top])+'</span>'+(prev===1?'<span class="qtag ok">✓ rešeno</span>':prev===0?'<span class="qtag no">napačno</span>':'')+'</p><p class="qq">'+esc(q.q.replace(/ \(\d praviln[aoi]\)$/,""))+'</p><p class="small">'+n+' '+pl(n,["pravilen odgovor","pravilna odgovora","pravilni odgovori","pravilnih odgovorov"])+'</p><div class="opts">'+shuffle(q.o.map(function(o,i){return i;})).map(function(i){return '<button class="opt" data-i="'+i+'">'+esc(q.o[i][0])+'</button>';}).join("")+'</div><button class="btn sm" data-a="chk" disabled>Preveri</button>';
+  d.addEventListener("click",function(ev){var t=ev.target.closest("button");if(!t||d.classList.contains("answered"))return;
+    if(t.dataset.i!=null){if(n===1)qsa(".opt",d).forEach(function(b){if(b!==t)b.classList.remove("sel");});t.classList.toggle("sel");d.querySelector('[data-a="chk"]').disabled=!d.querySelector(".opt.sel");return;}
+    if(t.dataset.a==="chk"){d.classList.add("answered");var all=true;
+      qsa(".opt",d).forEach(function(b){var o=q.o[+b.dataset.i],s=b.classList.contains("sel");if(s!==!!o[1])all=false;b.classList.add(o[1]?"good":s?"bad":"dim");b.insertAdjacentHTML("beforeend",'<span class="why">'+esc(o[2])+'</span>');});
+      t.outerHTML='<p class="'+(all?"okt":"badt")+'"><b>'+(all?pick(["Pravilno!","Tako je.","Odlično."]):"Ne čisto – poglej razlage.")+'</b></p>';
+      var first=ST.bank[q.id]==null;ST.bank[q.id]=all?1:(ST.bank[q.id]===1?1:0);save();if(all&&first)addXP(2);}
+  });
+  return d;
+}
+function buildOpen(o){
+  var d=document.createElement("div");d.className="q open";var prev=ST.open[o.id];
+  d.innerHTML='<p class="qs"><span class="qtag">'+(o.src==="K"?"primer kolokvija":"vprašanje za ponavljanje")+'</span><span class="qtag">'+o.pts+' t</span>'+(prev!=null?'<span class="qtag '+(prev===o.pts?"ok":"")+'">zadnjič '+prev+' / '+o.pts+' t</span>':'')+'</p><p class="qq">'+esc(o.q)+'</p><textarea rows="3" placeholder="Napiši svoj odgovor – kot na kolokviju."></textarea><button class="btn sm" data-a="show">Pokaži vzorčni odgovor</button><div class="orub" hidden><div class="model"><b>Vzorčni odgovor:</b> '+o.a+'</div><p class="small">Oceni se po točkovniku:</p>'+o.r.map(function(r){return '<label class="ck"><input type="checkbox" data-p="'+r[1]+'"> '+r[0]+' <em>'+r[1]+' t</em></label>';}).join("")+'<p class="osc"></p></div>';
+  d.querySelector('[data-a="show"]').onclick=function(){d.querySelector(".orub").hidden=false;this.remove();};
+  d.addEventListener("change",function(){var s=0;qsa("[data-p]:checked",d).forEach(function(x){s+=+x.dataset.p;});ST.open[o.id]=s;save();d.querySelector(".osc").innerHTML='<b>'+s+' / '+o.pts+' t</b>';});
+  return d;
+}
+var bankF={top:"",mode:"mc"};
+function openBank(){
+  var f=$("bankF");
+  f.innerHTML='<div class="seg">'+[["mc","Z izbiro"],["open","Odprta (del A)"],["wrong","Napačni"]].map(function(m){return '<button data-m="'+m[0]+'" class="'+(bankF.mode===m[0]?"on":"")+'">'+m[1]+'</button>';}).join("")+'</div><div class="chips">'+[["","Vse"]].concat(Object.keys(TOP).map(function(k){return [k,TOP[k]];})).map(function(t){return '<button class="chip'+(bankF.top===t[0]?" on":"")+'" data-t="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div>';
+  f.onclick=function(ev){var t=ev.target.closest("button");if(!t)return;if(t.dataset.m)bankF.mode=t.dataset.m;if(t.dataset.t!=null)bankF.top=t.dataset.t;openBank();};
+  var L=$("bankList");L.innerHTML="";
+  if(bankF.mode==="open"){var os=OPEN.filter(function(o){return !bankF.top||(BANK.filter(function(b){return b.les===o.les;})[0]||{}).top===bankF.top;});
+    L.insertAdjacentHTML("beforeend",'<p class="small">'+os.length+' odprtih vprašanj. Napiši odgovor, nato ga primerjaj z vzorčnim in se oceni po točkovniku.</p>');os.forEach(function(o){L.appendChild(buildOpen(o));});return;}
+  var qs=BANK.filter(function(q){return (!bankF.top||q.top===bankF.top)&&(bankF.mode!=="wrong"||ST.bank[q.id]===0);});
+  L.insertAdjacentHTML("beforeend",'<p class="small">'+qs.length+' '+pl(qs.length,["vprašanje","vprašanji","vprašanja","vprašanj"])+(bankF.mode==="wrong"&&!qs.length?" – ni napačnih. Bravo!":"")+'</p>');
+  qs.forEach(function(q){L.appendChild(buildQ(q));});
+}
+
+/* ================= KARTICE ================= */
+var cardF="",deck=[],ci=0;
+function openCards(){
+  var f=$("cardF");
+  f.innerHTML='<div class="chips">'+[["","Vse"]].concat(Object.keys(TOP).filter(function(k){return CARDS.some(function(c){return c[0]===k;});}).map(function(k){return [k,TOP[k]];})).map(function(t){return '<button class="chip'+(cardF===t[0]?" on":"")+'" data-t="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div>';
+  f.onclick=function(ev){var t=ev.target.closest("[data-t]");if(!t)return;cardF=t.dataset.t;openCards();};
+  var idx=CARDS.map(function(c,i){return i;}).filter(function(i){return !cardF||CARDS[i][0]===cardF;});
+  deck=shuffle(idx.filter(function(i){return !ST.cards[i];})).concat(shuffle(idx.filter(function(i){return ST.cards[i];})));ci=0;paintCard();
+}
+function paintCard(){
+  var box=$("cardBox"),tot=deck.length,known=deck.filter(function(i){return ST.cards[i];}).length;
+  if(!tot){box.innerHTML="";return;}
+  var c=CARDS[deck[ci%tot]];
+  box.innerHTML='<div class="cprog"><span>Znam '+known+' / '+tot+'</span><div class="meter"><span style="width:'+(known/tot*100)+'%"></span></div></div><button class="flip" aria-label="Obrni kartico"><span class="front"><em>'+esc(TOP[c[0]])+'</em><b>'+esc(c[1])+'</b><small>tapni za razlago</small></span><span class="back"><em>'+esc(c[1])+'</em><span>'+esc(c[2])+'</span></span></button><div class="cbtns"><button class="btn ghost" data-k="0">Še ne</button><button class="btn" data-k="1">Znam</button></div>';
+  box.querySelector(".flip").onclick=function(){this.classList.toggle("on");};
+  qsa("[data-k]",box).forEach(function(b){b.onclick=function(){var id=deck[ci%tot];if(b.dataset.k==="1"){if(!ST.cards[id])addXP(1);ST.cards[id]=1;}else delete ST.cards[id];save();ci++;paintCard();};});
+}
+
+/* ================= ROUTER ================= */
+var VIEWS=["pot","lekcija","banka","lab","kartice","generalka","svinglci"];
+function showView(v){VIEWS.forEach(function(n){var s=$("v-"+n);if(s)s.hidden=n!==v;});document.body.dataset.view=v;qsa("#bnav a").forEach(function(a){a.classList.toggle("on",a.dataset.v===v||(v==="lekcija"&&a.dataset.v==="pot"));});}
+function route(){
+  var h=(location.hash||"#pot").slice(1);
+  if(h.indexOf("l-")===0){openLesson(h.slice(2));return;}
+  var v=h,sub=null;if(h.indexOf("lab-")===0){v="lab";sub=h.slice(4);}
+  if(VIEWS.indexOf(v)<0||v==="lekcija")v="pot";
+  showView(v);window.scrollTo(0,0);
+  if(v==="pot")renderPath();if(v==="banka")openBank();if(v==="lab")openLab(sub);if(v==="kartice")openCards();if(v==="generalka")openSim();
+}
+addEventListener("hashchange",route);
+
+/* ================= WIDGETS ================= */
+var SORTS={
+uxui:{b:["UX","UI"],it:[
+["Uporabnik najde pošiljko v dveh korakih",0,"Doseže cilj hitro – izkušnja."],
+["Primarni gumb je vedno oranžen",1,"Barva gumba je videz."],
+["Število napak pri oddaji obrazca",0,"Napake merimo pri UX."],
+["Kontrast besedila na ozadju",1,"Berljivost in kontrast sta mere UI."],
+["Čas, ki ga uporabnik potrebuje za naročilo",0,"Čas je mera UX."],
+["Izbira pisave za naslove",1,"Pisave so del vizualne podobe."],
+["Ali uporabnik brez pomoči opravi nalogo",0,"Uspešnost je mera UX."],
+["Enaki razmiki med elementi",1,"Postavitev in doslednost videza – UI."]]},
+hevr:{b:["Vidnost stanja","Jezik uporabnika","Nadzor in razveljavitev","Doslednost","Preprečevanje napak","Prepoznavanje"],it:[
+["Med nalaganjem se vrti ikona in piše »Nalagam jedilnik …«",0,"Uporabnik ve, kaj se dogaja."],
+["Namesto »ERR_404_ORDER« piše »Naročila ni bilo mogoče najti«",1,"Besede uporabnika, ne programerja."],
+["Po oddaji naročila imaš 10 minut za »Prekliči«",2,"Napako lahko popraviš."],
+["Gumb »Shrani« je na vseh zaslonih modre barve spodaj desno",3,"Isto je povsod enako."],
+["Gumb »Oddaj« je onemogočen, dokler ne izpolniš obveznih polj",4,"Napaka sploh ne nastane."],
+["Pri vpisu naslova so ponujeni zadnji trije naslovi",5,"Možnosti so vidne – ni treba pomniti."],
+["Ob brisanju se pojavi »Razveljavi«",2,"Nadzor in razveljavitev."],
+["Telefonsko številko izbereš iz imenika namesto vpisa na pamet",5,"Prepoznavanje namesto pomnjenja."]]},
+moscow:{b:["Must","Should","Could","Won't"],it:[
+["Učenec izbere malico za naslednji teden",0,"Brez tega aplikacija nima smisla – MVP."],
+["Prikaz jedilnika za teden",0,"Brez jedilnika ne moreš izbirati – Must."],
+["Opomnik, če do četrtka nisi naročil",1,"Zelo koristno, a deluje tudi brez."],
+["Ocenjevanje jedi z zvezdicami",2,"Lepo bi bilo, če ostane čas."],
+["Temni način",2,"Kot v gradivu: Could."],
+["Plačilo s kartico v aplikaciji",3,"Zavestno odloženo (kot plačila pri SledimPaket)."],
+["Aplikacija v petih jezikih",3,"Won't – ne zdaj."],
+["Odjava od malice za bolniški dan",1,"Pomembno, a osnovni problem je rešen tudi brez."]]},
+verval:{b:["Verifikacija","Validacija"],it:[
+["Testni primer: iskanje številke 1042 prikaže pošiljko 1042",0,"Preverjamo, ali deluje po zahtevi."],
+["Mojca na testu odgovori kupcu v 1 minuti namesto 15",1,"Produkt rešuje uporabnikov problem."],
+["Preverimo, ali obvestilo pride najkasneje 1 minuto po dostavi",0,"Kriterij sprejemljivosti – verifikacija."],
+["Pet uporabnikov preizkusi prototip in pove, ali bi ga uporabljali",1,"Test z uporabniki."],
+["Healthcare.gov se je ob zagonu sesuval",0,"Ni deloval pravilno – slaba verifikacija."],
+["Quibi: ljudje niso potrebovali kratkih videov za na pot",1,"Ni reševal pravega problema – slaba validacija."],
+["Preverimo, ali se seznam naloži v manj kot 2 sekundah",0,"Merjenje nefunkcionalne zahteve."],
+["Google Glass: ni bilo jasno, kateri problem rešuje",1,"Napačna potreba – validacija."]]},
+zahteve:{b:["Funkcionalna","Nefunkcionalna","Slaba (ni preverljiva)"],it:[
+["Učenec izbere malico za naslednji teden.",0,"Kaj sistem naredi."],
+["Jedilnik se naloži v manj kot 2 sekundah.",1,"Kako dobro – merljivo."],
+["Aplikacija mora biti uporabniku prijazna.",2,"Kako bi to preveril? Ni preverljivo."],
+["Kuharica vnese jedilnik za naslednji teden.",0,"Funkcija sistema."],
+["Aplikacija deluje na telefonih Android in iOS.",1,"Nefunkcionalna, preverljiva."],
+["Sistem mora biti hiter.",2,"Primer slabe zahteve iz gradiva."],
+["Osebni podatki učencev so shranjeni skladno z GDPR.",1,"Varnost – preverimo z varnostnim pregledom."],
+["Sistem pošlje obvestilo, ko je malica naročena.",0,"Kaj sistem naredi."]]},
+swot:{b:["S · Prednost","W · Slabost","O · Priložnost","T · Nevarnost"],it:[
+["Aplikacija je zelo preprosta za uporabo",0,"Notranje, pozitivno."],
+["Razvija jo en sam razvijalec",1,"Notranje, negativno."],
+["Spletna prodaja raste",2,"Zunanje, pozitivno."],
+["Konkurent ima brezplačno aplikacijo",3,"Zunanje, negativno."],
+["Nizki stroški razvoja",0,"Notranje, pozitivno."],
+["Strožja pravila GDPR",3,"Zunanje, negativno."],
+["Aplikacijo lahko ponudimo drugim prevoznikom",2,"Zunanje, pozitivno."],
+["Odvisnost od voznikov, ki vnašajo statuse",1,"Notranje, negativno."]]},
+ssc:{b:["Start","Stop","Continue"],it:[
+["Testirati z uporabniki že pri skicah",0,"Nekaj novega, kar boš začel."],
+["Polirati videz, preden tok deluje",1,"To te je oviralo."],
+["Tedenski sprint z omejitvijo WIP",2,"Delovalo je – nadaljuj."],
+["Začeti brez zapisanih kriterijev sprejemljivosti",1,"Oviralo – nehaj."],
+["Sproti primerjati oceno ur z dejanskim časom",0,"Nova navada."],
+["Vsak petek pokazati delujoč prirastek",2,"Delovalo je."]]}
+};
+var ORDERS={
+tok:{s:["Prijava","Moje pošiljke","Iskanje","Podrobnosti","Akcija"],d:["e-pošta in geslo, »zapomni si me«","seznam, najnovejša na vrhu","vpis številke pošiljke","zadnji status, čas, lokacija","pokliči voznika ali deli povezavo"]},
+scrum:{s:["Product backlog","Planiranje sprinta","Sprint z dnevnim pregledom","Pregled prirastka","Retrospektiva"]},
+test:{s:["Naloga","Glasno razmišljanje","Ne pomagaj","Meri","Popravi"],d:["realna, npr. »Ugotovi, kje je pošiljka 1042.«","uporabnik med delom pove, kar misli","tudi ko se zatakne; tam je težava","uspel ali ne, čas, število napak","najresnejše težave popravi takoj"]},
+dt:{s:["Empatija","Opredelitev","Ideje","Prototip","Test"]}
+};
+
+W.sort=function(e){
+  var c=SORTS[e.dataset.c],ord,i,ok;
+  function start(){ord=shuffle(c.it.slice());i=0;ok=0;draw();}
+  function draw(){
+    if(i>=ord.length){e.innerHTML=wHead("Razvrsti")+'<div class="sres"><b>'+ok+' / '+ord.length+'</b> pravilno'+(ok===ord.length?' – odlično!':'')+'</div><button class="btn sm" data-a="re">Znova</button>';
+      if(ok===ord.length)addXP(3);return;}
+    var it=ord[i];
+    e.innerHTML=wHead("Razvrsti · "+(i+1)+" / "+ord.length)+'<div class="sitem">'+esc(it[0])+'</div><div class="sbtns">'+c.b.map(function(b,k){return '<button class="opt" data-k="'+k+'">'+esc(b)+'</button>';}).join("")+'</div><div class="sfb"></div>';
+  }
+  e.addEventListener("click",function(ev){
+    var t=ev.target.closest("button");if(!t)return;
+    if(t.dataset.a==="re"){start();return;}
+    if(t.dataset.a==="nx"){i++;draw();return;}
+    if(t.dataset.k==null||e.querySelector(".sfb").innerHTML)return;
+    var it=ord[i],k=+t.dataset.k,good=k===it[1];if(good)ok++;
+    t.classList.add(good?"good":"bad");
+    if(!good)e.querySelector('[data-k="'+it[1]+'"]').classList.add("good");
+    e.querySelector(".sfb").innerHTML='<p class="'+(good?"okt":"badt")+'"><b>'+(good?"Pravilno.":"Ne čisto: "+esc(c.b[it[1]])+".")+'</b> '+esc(it[2])+'</p><button class="btn sm" data-a="nx">Naprej</button>';
+  });
+  start();
+};
+
+W.order=function(e){
+  var c=ORDERS[e.dataset.c],got,pool;
+  function start(){got=0;pool=shuffle(c.s.map(function(s,k){return k;}));draw();}
+  function draw(msg){
+    var done=c.s.slice(0,got).map(function(s,k){return '<li><b>'+esc(s)+'</b>'+(c.d?'<span> – '+esc(c.d[k])+'</span>':'')+'</li>';}).join("");
+    e.innerHTML=wHead("Klikaj v pravem vrstnem redu")+'<ol class="oseq">'+done+'</ol>'+(got<c.s.length?'<div class="ochips">'+pool.filter(function(k){return k>=got;}).map(function(k){return '<button class="chip" data-k="'+k+'">'+esc(c.s[k])+'</button>';}).join("")+'</div>':'<p class="okt"><b>Pravilno!</b></p><button class="btn sm" data-a="re">Znova</button>')+(msg?'<p class="badt small">'+msg+'</p>':'');
+  }
+  e.addEventListener("click",function(ev){
+    var t=ev.target.closest("button");if(!t)return;
+    if(t.dataset.a==="re"){start();return;}
+    var k=+t.dataset.k;
+    if(k===got){got++;if(got===c.s.length)addXP(2);draw();}
+    else{t.classList.add("shake");setTimeout(function(){t.classList.remove("shake");},400);var m=e.querySelector(".small.badt");if(!m){e.insertAdjacentHTML("beforeend",'<p class="badt small">Ne še – kaj pride prej?</p>');}}
+  });
+  start();
+};
+
+W.exam=function(e){
+  e.innerHTML=wHead("Struktura kolokvija · 100 točk · 90 minut")+'<div class="exbar"><div class="xa" style="flex:20"><b>A</b><span>20 t</span></div><div class="xb" style="flex:40"><b>B</b><span>40 t</span></div><div class="xc" style="flex:40"><b>C</b><span>40 t</span></div></div>'+
+  '<div class="exbar sub"><div class="xa" style="flex:20"><span>5 × 4 t</span></div><div class="xb" style="flex:15"><span>Gantt 15</span></div><div class="xb" style="flex:8"><span>Tv. 8</span></div><div class="xb" style="flex:9"><span>Ut. 9</span></div><div class="xb" style="flex:8"><span>KPI 8</span></div><div class="xc" style="flex:40"><span>esej</span></div></div><div class="pass"><span style="left:50%"></span><em style="left:50%">50 t = pozitivno</em></div>';
+};
+
+W.fidelity=function(e){
+  var L=[["Skica","Papir in svinčnik","Iskanje idej, 5 minut na zaslon",1],["Wireframe","Sivi bloki brez barv","Postavitev in tok",2],["Interaktivni prototip","Figma, Canva, Marvel, Adobe XD","Klikljiv tok za testiranje z uporabniki",3],["Koda","Delujoča aplikacija","Uporaba v praksi",4]];
+  var cur=0;
+  function scr(k){
+    if(k===0)return '<div class="ph sk"><i style="width:60%"></i><i class="box"></i><i style="width:80%"></i><i style="width:40%"></i><i class="btnx">Išči</i></div>';
+    if(k===1)return '<div class="ph wf"><i style="width:55%"></i><i class="box"></i><i style="width:85%"></i><i style="width:70%"></i><i class="btnx"></i></div>';
+    if(k===2)return '<div class="ph pr"><b>Moje pošiljke</b><span class="inp">Št. pošiljke …</span><span class="row">1042 · <em>Na poti</em></span><span class="row">1039 · <em class="g">Dostavljeno</em></span><span class="cta">Išči</span></div>';
+    return '<div class="ph cd"><b>SledimPaket</b><span class="inp">1042</span><span class="row">Ljubljana → Celje<em>Na poti · 14:20</em></span><span class="row">Voznik: Marko<em>051 …</em></span><span class="cta">Pokliči voznika</span></div>';
+  }
+  function draw(){
+    e.innerHTML=wHead("Stopnje zvestobe")+'<div class="seg">'+L.map(function(l,k){return '<button class="'+(k===cur?"on":"")+'" data-k="'+k+'">'+l[0]+'</button>';}).join("")+'</div><div class="fid">'+scr(cur)+'<div><p><b>'+L[cur][0]+'</b><br>Orodje: '+L[cur][1]+'<br>Namen: '+L[cur][2]+'</p><p class="small">Cena spremembe</p><div class="meter"><span style="width:'+(L[cur][3]*25)+'%"></span></div><p class="small">'+["nizka – popraviš z radirko","majhna","večja – treba je popraviti povezave in zaslone","visoka – sprememba kode, testov, podatkov"][cur]+'</p></div></div>';
+  }
+  e.addEventListener("click",function(ev){var t=ev.target.closest("[data-k]");if(t){cur=+t.dataset.k;draw();}});
+  draw();
+};
+
+W.waterfall=function(e){
+  var m=0;
+  function draw(){
+    var rows=m===0?
+     '<div class="tl"><span class="w" style="flex:2">Analiza</span><span class="w" style="flex:2">Načrt</span><span class="w" style="flex:4">Razvoj</span><span class="w" style="flex:2">Test</span><span class="eye" title="uporabnik vidi produkt"></span></div><p class="small">Uporabnik vidi produkt <b>enkrat – na koncu</b>. Če je zahteva napačna, to izveš, ko je denar porabljen.</p>':
+     '<div class="tl">'+[1,2,3,4,5].map(function(n){return '<span class="a" style="flex:2">Iteracija '+n+'</span><span class="eye" title="uporabnik vidi produkt"></span>';}).join("")+'</div><p class="small">Uporabnik vidi delujoč prirastek <b>po vsaki iteraciji</b>. Napačno zahtevo popraviš že v naslednji.</p>';
+    e.innerHTML=wHead("Kdaj uporabnik vidi produkt?")+'<div class="seg"><button data-m="0" class="'+(m?"":"on")+'">Slap</button><button data-m="1" class="'+(m?"on":"")+'">Agilno</button></div>'+rows;
+  }
+  e.addEventListener("click",function(ev){var t=ev.target.closest("[data-m]");if(t){m=+t.dataset.m;draw();}});
+  draw();
+};
+
+W.kanban=function(e){
+  var C=["Backlog","V delu","Testiranje","Končano"],K=[["Iskanje pošiljke",0],["Prikaz statusa",0],["Prijava",0],["Obvestila",0],["Temni način",0]],msg="";
+  function draw(){
+    e.innerHTML=wHead("Osebni Kanban · WIP ≤ 2")+'<div class="kb">'+C.map(function(c,ci){var n=K.filter(function(k){return k[1]===ci;}).length;return '<div class="kcol'+(ci===1&&n>=2?' full':'')+'"><b>'+c+(ci===1?' <em>'+n+'/2</em>':'')+'</b>'+K.map(function(k,ki){return k[1]===ci?'<button class="kcard" data-i="'+ki+'">'+esc(k[0])+(ci<3?' →':' ✓')+'</button>':'';}).join("")+'</div>';}).join("")+'</div><p class="small '+(msg?"badt":"")+'">'+(msg||"Klikni kartico, da jo premakneš v naslednji stolpec.")+'</p><button class="btn sm ghost" data-a="re">Ponastavi</button>';
+  }
+  e.addEventListener("click",function(ev){
+    var t=ev.target.closest("button");if(!t)return;
+    if(t.dataset.a==="re"){K.forEach(function(k){k[1]=0;});msg="";draw();return;}
+    var k=K[+t.dataset.i];if(!k)return;
+    if(k[1]===3)return;
+    if(k[1]===0&&K.filter(function(x){return x[1]===1;}).length>=2){msg="Stop! V delu sta že dve nalogi. Najprej eno dokončaj – tako se delo res konča, namesto da začneš vse naenkrat.";draw();return;}
+    k[1]++;msg="";if(K.every(function(x){return x[1]===3;}))msg="";draw();
+  });
+  draw();
+};
+
+W.story=function(e){
+  var R=["vodja nabave","dispečer","voznik","kupec"],F=["poiskati pošiljko po številki","prejeti obvestilo ob dostavi","videti seznam pošiljk za danes","z enim klikom potrditi dostavo"],B=["kupcu takoj odgovorim, kje je blago","ne izgubljam časa s klici","kupcu takoj potrdim prejem","vem, kam moram najprej"];
+  var CR=[["Obvestilo pride najkasneje 1 minuto po statusu »dostavljeno«.",1],["Obvestilo je lepo.",0],["Vsebuje številko pošiljke in čas dostave.",1],["Deluje hitro.",0],["Obvestila lahko v nastavitvah izklopim.",1],["Uporabnikom je všeč.",0]];
+  e.innerHTML=wHead("Kot … želim …, da …")+'<div class="story"><label>Kot <select data-s="r">'+R.map(function(x){return '<option>'+x+'</option>';}).join("")+'</select></label><label>želim <select data-s="f">'+F.map(function(x){return '<option>'+x+'</option>';}).join("")+'</select>,</label><label>da <select data-s="b">'+B.map(function(x){return '<option>'+x+'</option>';}).join("")+'</select>.</label></div><blockquote class="sout"></blockquote><p class="small">Izberi kriterije sprejemljivosti, ki so <b>preverljivi</b>:</p><div class="crit">'+CR.map(function(c,i){return '<label class="ck"><input type="checkbox" data-c="'+i+'"> '+c[0]+'</label>';}).join("")+'</div><button class="btn sm" data-a="chk">Preveri kriterije</button><div class="sfb"></div>';
+  function upd(){var g=function(k){return e.querySelector('[data-s="'+k+'"]').value;};e.querySelector(".sout").textContent="Kot "+g("r")+" želim "+g("f")+", da "+g("b")+".";}
+  e.addEventListener("change",upd);upd();
+  e.addEventListener("click",function(ev){var t=ev.target.closest('[data-a="chk"]');if(!t)return;var ok=0,bad=0;qsa("[data-c]",e).forEach(function(x){var c=CR[+x.dataset.c];x.parentNode.classList.remove("good","bad");if(x.checked){x.parentNode.classList.add(c[1]?"good":"bad");c[1]?ok++:bad++;}else if(c[1])x.parentNode.classList.add("miss");});
+    e.querySelector(".sfb").innerHTML='<p class="'+(ok===3&&!bad?"okt":"badt")+'">'+(ok===3&&!bad?"<b>Odlično.</b> Vsi trije so preverljivi – za vsakega lahko napišeš testni primer.":"Preverljiv kriterij ima številko ali jasen pogoj (da/ne). »Lepo«, »hitro« in »všeč« ne moreš izmeriti.")+'</p>';if(ok===3&&!bad)addXP(2);});
+};
+
+W.estimate=function(e){
+  var R=[["Analiza in načrt produkta",6],["Prototip in UX",14],["Razvoj nadgradnje",18],["Testiranje in popravki",8]];
+  e.innerHTML=wHead("Ocena stroškov")+'<div class="est">'+R.map(function(r,i){return '<label><span>'+r[0]+'</span><input type="number" min="0" inputmode="decimal" value="'+r[1]+'" data-h="'+i+'"> h</label>';}).join("")+'<label><span>Urna postavka</span><input type="number" min="0" value="25" data-r> €/h</label><label><span>Gostovanje (12 mesecev) in domena</span><input type="number" min="0" value="75" data-x> €</label></div><div class="eout"></div>';
+  function upd(){var h=0;qsa("[data-h]",e).forEach(function(x){h+=+x.value||0;});var r=+e.querySelector("[data-r]").value||0,x=+e.querySelector("[data-x]").value||0;
+    e.querySelector(".eout").innerHTML='<div class="big"><span>'+nf(h)+' h × '+nf(r)+' €/h = '+eur(h*r)+'</span><span>+ '+eur(x)+'</span><b>= '+eur(h*r+x)+'</b></div>';}
+  e.addEventListener("input",upd);upd();
+};
+
+/* ---- gantogram: skupni izračun in risanje ---- */
+function ganttCalc(A){ /* A: [{n,d,p:[names]}] v topološkem vrstnem redu */
+  var by={};A.forEach(function(a){by[a.n]=a;});
+  A.forEach(function(a){a.es=a.p.reduce(function(m,p){return Math.max(m,by[p].ef);},0);a.ef=a.es+a.d;});
+  var T=A.reduce(function(m,a){return Math.max(m,a.ef);},0);
+  for(var i=A.length-1;i>=0;i--){var a=A[i],succ=A.filter(function(s){return s.p.indexOf(a.n)>=0;});
+    a.lf=succ.length?succ.reduce(function(m,s){return Math.min(m,s.ls);},Infinity):T;a.ls=a.lf-a.d;a.fl=a.ls-a.es;a.cr=a.fl===0;}
+  var work=A.reduce(function(s,a){return s+a.d;},0);
+  /* kritična pot: veriga iz kritičnih aktivnosti */
+  var path=[],cur=A.filter(function(a){return a.cr&&a.es===0;})[0];
+  while(cur){path.push(cur.n);var c=cur;cur=A.filter(function(s){return s.cr&&s.p.indexOf(c.n)>=0&&s.es===c.ef;})[0];}
+  return {T:T,work:work,path:path};
+}
+function ganttChart(A,T,opt){
+  opt=opt||{};var cols="";for(var d=1;d<=T;d++)cols+='<span>'+d+'</span>';
+  return '<div class="gch" style="--n:'+T+'"><div class="gr gh"><b>Akt.</b><div class="gcells">'+cols+'</div></div>'+A.map(function(a){
+    return '<div class="gr"><b>'+a.n+'</b><div class="gcells"><i class="gbar'+(a.cr?' cr':'')+'" style="grid-column:'+(a.es+1)+' / span '+a.d+'">'+a.d+'</i>'+(a.fl>0&&!opt.noFloat?'<i class="gfl" style="grid-column:'+(a.ef+1)+' / span '+a.fl+'">+'+a.fl+'</i>':'')+'</div></div>';}).join("")+'</div><p class="small legend"><i class="lg cr"></i> kritična pot <i class="lg"></i> ostale aktivnosti <i class="lg fl"></i> rezerva</p>';
+}
+function ganttTable(A){
+  return '<div class="tblwrap"><table><thead><tr><th>Akt.</th><th>Trajanje</th><th>Predhodnik</th><th>Izračun začetka</th><th>Začetek</th><th>Konec</th><th>Rezerva</th></tr></thead><tbody>'+A.map(function(a){
+    var why=!a.p.length?"brez predhodnika":a.p.length===1?"konec "+a.p[0]+" = "+a.es:"max("+a.p.map(function(p){return "konec "+p;}).join(", ")+") = "+a.es;
+    return '<tr'+(a.cr?' class="crrow"':'')+'><td><b>'+a.n+'</b></td><td>'+a.d+'</td><td>'+(a.p.join(", ")||"–")+'</td><td>'+why+'</td><td>'+a.es+'</td><td>'+a.es+' + '+a.d+' = '+a.ef+'</td><td>'+a.fl+'</td></tr>';}).join("")+'</tbody></table></div>';
+}
+W.ganttlab=function(e){
+  var A=[["A","Analiza zahtev",3,[]],["B","Persona in uporabniški tok",2,["A"]],["C","Klikljiv prototip",5,["B"]],["D","Priprava testnih scenarijev",2,["A"]],["E","Test uporabnosti",2,["C","D"]],["F","Popravki",3,["E"]],["G","Predstavitev produkta",1,["F"]]].map(function(x){return {n:x[0],t:x[1],d:x[2],p:x[3]};});
+  function draw(){
+    var r=ganttCalc(A);
+    e.innerHTML=wHead("SledimPaket · 8 h/dan · 25 €/h")+'<div class="gedit">'+A.map(function(a,i){return '<div><b>'+a.n+'</b><span>'+a.t+'</span><em>za: '+(a.p.join(", ")||"–")+'</em><span class="pm"><button data-i="'+i+'" data-v="-1" aria-label="manj">−</button><b>'+a.d+'</b><button data-i="'+i+'" data-v="1" aria-label="več">+</button></span></div>';}).join("")+'</div>'+ganttChart(A,r.T)+
+    '<div class="gsum"><div><span>Trajanje projekta</span><b>'+r.T+' dni</b></div><div><span>Kritična pot</span><b>'+r.path.join(" → ")+'</b></div><div><span>Delovni dnevi</span><b>'+r.work+'</b></div><div><span>Strošek dela</span><b>'+eur(r.work*8*25)+'</b></div></div>'+
+    '<details><summary>Tabela izračuna</summary>'+ganttTable(A)+'</details><button class="btn sm ghost" data-a="re">Nazaj na primer iz gradiva</button>';
+  }
+  e.addEventListener("click",function(ev){var t=ev.target.closest("button");if(!t)return;
+    if(t.dataset.a==="re"){[3,2,5,2,2,3,1].forEach(function(d,i){A[i].d=d;});draw();return;}
+    var a=A[+t.dataset.i];if(!a)return;a.d=Math.max(1,Math.min(9,a.d+ +t.dataset.v));draw();});
+  draw();
+};
+
+W.nielsen=function(e){
+  var n=3;
+  function p(k){return Math.round((1-Math.pow(0.69,k))*100);}
+  function draw(){
+    var bars="";for(var k=1;k<=15;k++)bars+='<div class="nb'+(k===n?' on':'')+'" data-k="'+k+'"><i style="height:'+p(k)+'%"></i><span>'+k+'</span></div>';
+    e.innerHTML=wHead("Model Nielsena in Landauerja")+'<div class="nbig"><b>'+p(n)+' %</b><span>težav najde '+n+' '+pl(n,["uporabnik","uporabnika","uporabniki","uporabnikov"])+'</span></div><div class="nbars">'+bars+'</div><input type="range" min="1" max="15" value="'+n+'" aria-label="Število uporabnikov"><p class="small">'+(n===1?"En uporabnik ≈ 31 %.":n===3?"Trije ≈ dve tretjini – za projekt zadoščajo.":n===5?"Pet najde večino.":n>5?"Vsak nadaljnji najde vedno manj novega. Bolje: več krogov po 3–5 in vmes popravki.":"")+'</p>';
+  }
+  e.addEventListener("input",function(ev){if(ev.target.type==="range"){n=+ev.target.value;draw();e.querySelector("input").focus();}});
+  e.addEventListener("click",function(ev){var t=ev.target.closest("[data-k]");if(t){n=+t.dataset.k;draw();}});
+  draw();
+};
+
+W.asis=function(e){
+  var AS=["Kupec pokliče Mojco","Mojca pokliče prevoznika","Dispečer pokliče voznika","Voznik pove lokacijo","Dispečer sporoči Mojci","Mojca pokliče kupca"],TB=["Kupec pokliče Mojco","Mojca vpiše številko","Aplikacija prikaže status","Mojca odgovori kupcu"];
+  e.innerHTML=wHead("SledimPaket: »Kje je moje blago?«")+'<div class="grid2"><div class="card c3"><b class="h">AS-IS · 6 korakov · ≈ 15 min</b><ol>'+AS.map(function(s){return '<li>'+s+'</li>';}).join("")+'</ol></div><div class="card c2"><b class="h">TO-BE · 4 koraki · ≈ 1 min</b><ol>'+TB.map(function(s){return '<li>'+s+'</li>';}).join("")+'</ol></div></div><div class="est"><label><span>Poizvedb na mesec</span><input type="number" value="80" data-q></label><label><span>Čas AS-IS</span><input type="number" value="15" data-a> min</label><label><span>Čas TO-BE</span><input type="number" value="1" data-b> min</label></div><div class="eout"></div>';
+  function upd(){var q=+e.querySelector("[data-q]").value||0,a=+e.querySelector("[data-a]").value||0,b=+e.querySelector("[data-b]").value||0,m=q*(a-b);
+    e.querySelector(".eout").innerHTML='<div class="big"><span>'+nf(q)+' × ('+nf(a)+' − '+nf(b)+') min = '+nf(m)+' min</span><b>≈ '+nf(m/60,1)+' ur na mesec</b></div>';}
+  e.addEventListener("input",upd);upd();
+};
+
+W.flops=function(e){
+  var cur=0;
+  function draw(){var f=FLOPS[cur];
+    e.innerHTML='<div class="seg wrapseg">'+FLOPS.map(function(x,k){return '<button class="'+(k===cur?"on":"")+'" data-k="'+k+'">'+x.n+'</button>';}).join("")+'</div><div class="flop" style="--fc:'+f.c+'"><div class="fhead"><b>'+f.n+' ('+f.y+')</b><span>'+f.w+'</span></div><div class="fstats">'+f.st.map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';}).join("")+'</div><p>'+f.d+'</p><h5>Zakaj ni uspel</h5><ul class="fwhy">'+f.why.map(function(w,i){return '<li><span>'+w[0]+'</span><button class="chip sm" data-r="'+i+'">Kateri pojem?</button><em hidden><b>'+w[1]+'</b> – '+w[2]+'</em></li>';}).join("")+'</ul></div>';}
+  e.addEventListener("click",function(ev){var t=ev.target.closest("button");if(!t)return;
+    if(t.dataset.k!=null){cur=+t.dataset.k;draw();return;}
+    if(t.dataset.r!=null){t.hidden=true;t.nextElementSibling.hidden=false;}});
+  draw();
+};
+
+var ESSAY={
+quibi:{p:"Quibi je reševal problem, kako gledati kakovostno video vsebino v kratkih odmorih čez dan. Ciljni uporabnik je bil mlajši odrasel, ki gleda na telefonu »na poti« – na avtobusu, v čakalnici.",vv:"Quibi je tehnično deloval (verifikacija je bila v redu), a ni reševal pravega problema: ljudje so bili doma in so imeli brezplačne alternative – napaka je v validaciji.",dt:["Empatija: intervjuji z 10 ljudmi, kdaj in kje res gledajo kratke videe.","Opredelitev: »Mlad zaposlen želi v 10 minutah pogledati nekaj kakovostnega, a že ima YouTube.« – zakaj bi plačal?","Ideje: brezplačno z oglasi, deljenje s prijatelji, gledanje na TV.","Prototip: MVP z eno serijo in deljenjem, brez milijardnega vložka.","Test: 5 uporabnikov, nato kratki sprinti in popravki."],k:"Retencija po 30 dneh – pokaže, ali se ljudje po brezplačnem obdobju vračajo, še preden porabiš ves denar."},
+hc:{p:"Healthcare.gov je reševal problem, kako lahko Američani na enem mestu primerjajo in sklenejo zdravstveno zavarovanje. Ciljni uporabnik je bil vsak državljan brez zavarovanja, tudi manj vešč računalnika.",vv:"Potreba je bila prava (validacija v redu), sistem pa ni deloval pod obremenitvijo – napaka je v verifikaciji: testirali so šele tik pred zagonom.",dt:["Empatija: opazovanje ljudi, ki danes iščejo zavarovanje.","Opredelitev: »Državljan želi v 15 minutah primerjati in skleniti zavarovanje.«","Ideje: postopen zagon po zveznih državah, preprost obrazec, pomoč po telefonu.","Prototip: MVP za eno državo, z nefunkcionalno zahtevo »100.000 hkratnih uporabnikov«.","Test: obremenitveni testi in testni primeri v vsakem sprintu, ne šele na koncu."],k:"Delež uspešno zaključenih prijav (konverzija) – že na testnem zagonu bi pokazal, da se prijavi le malo ljudi."},
+glass:{p:"Google Glass naj bi omogočil prikaz obvestil, navigacije in fotografiranje brez jemanja telefona v roke. Ciljni uporabnik ni bil jasno določen – ponujali so jih vsem.",vv:"Očala so delovala, kot so bila načrtovana, a niso reševala jasnega problema – napaka je predvsem v validaciji (in personi).",dt:["Empatija: pogovori s skladiščniki in serviserji, ki potrebujejo proste roke.","Opredelitev: »Serviser želi med delom videti navodila, ne da odloži orodje.«","Ideje: očala brez kamere, navodila po korakih, glasovno upravljanje.","Prototip: MVP za eno podjetje v logistiki.","Test: test uporabnosti na delovnem mestu, nato razširitev."],k:"DAU/MAU – pokaže, ali ljudje očala nosijo vsak dan ali so obležala v predalu."},
+vista:{p:"Windows Vista naj bi uporabnikom Windows XP prinesel boljšo varnost in sodoben videz. Ciljni uporabniki so bili domači uporabniki in podjetja z obstoječimi računalniki in napravami.",vv:"Varnostna zamisel je bila smiselna (validacija), a sistem ni deloval na obstoječi opremi in z gonilniki – napaka je v verifikaciji; varnostno okno pa je bila težava uporabnosti.",dt:["Empatija: opazovanje, kako podjetja uporabljajo stare računalnike in tiskalnike.","Opredelitev: »Uporabnik želi varnejši sistem, ki teče na njegovem obstoječem računalniku.«","Ideje: manj pogosta opozorila, način za starejšo opremo.","Prototip: predogledna različica za izbrana podjetja.","Test: test uporabnosti varnostnega okna in testni primeri z gonilniki."],k:"Delež uporabnikov, ki varnostno okno izklopijo – zgodaj bi pokazal, da opozorila ne delujejo."},
+pin:{p:"Humane AI Pin naj bi nadomestil telefon pri vsakodnevnih opravilih z glasovnim AI pomočnikom brez zaslona. Ciljni uporabnik je bil navdušenec nad tehnologijo, ki želi manj gledati v telefon.",vv:"Naprava ni dosegla zahtev za hitrost in zanesljivost (verifikacija), hkrati pa ni reševala problema, ki ga telefon ne bi rešil bolje (validacija) – napaka v obeh.",dt:["Empatija: kdaj ljudje res ne morejo uporabiti telefona?","Opredelitev: »Kolesar želi med vožnjo dobiti navodila brez gledanja v zaslon.«","Ideje: aplikacija za slušalke namesto nove naprave.","Prototip: MVP na obstoječem telefonu in slušalkah.","Test: 5 uporabnikov v realnih okoliščinah (sonce, hrup)."],k:"NPS po prvem tednu – nizka ocena bi opozorila, preden začnejo masovno prodajo."}
+};
+W.essay=function(e){
+  e.innerHTML=wHead("Načrt eseja")+'<div class="seg wrapseg">'+FLOPS.map(function(f,k){return '<button data-k="'+k+'">'+f.n+'</button>';}).join("")+'</div><div class="eplan"><p class="small">Izberi produkt zgoraj.</p></div>';
+  e.addEventListener("click",function(ev){var t=ev.target.closest("[data-k]");if(!t)return;
+    qsa(".seg button",e).forEach(function(b){b.classList.toggle("on",b===t);});
+    var f=FLOPS[+t.dataset.k],s=ESSAY[f.id];
+    e.querySelector(".eplan").innerHTML='<ol class="plan">'+
+    '<li><b>Uvod · problem in uporabnik (6 t)</b><p>'+s.p+'</p></li>'+
+    '<li><b>Vzroki za neuspeh (12 t)</b><ul>'+f.why.slice(0,3).map(function(w){return '<li>'+w[0]+' → <b>'+w[1]+'</b>: '+w[2]+'</li>';}).join("")+'</ul></li>'+
+    '<li><b>Verifikacija in validacija (4 t)</b><p>'+s.vv+'</p></li>'+
+    '<li><b>Moj postopek po design thinkingu (10 t)</b><ul>'+s.dt.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></li>'+
+    '<li><b>KPI (4 t)</b><p>'+s.k+'</p></li>'+
+    '<li><b>Zaključek (struktura 4 t)</b><p>Povzemi: denar in tehnologija ne zadoščata, če ne preveriš potrebe uporabnika z majhnim MVP-jem in testom. Poveži s svojim projektom: katero predpostavko o uporabniku si naredil in kako jo boš preveril.</p></li></ol><p class="small">To je okostje, ne esej. Na kolokviju ga napiši v celih stavkih in povezanem besedilu, ena do dve strani.</p>';});
+};
+
+W.dtcycle=function(e){
+  var P=[["Empatija","Opazujemo in sprašujemo uporabnike, kaj jih moti.","Pogovor z vodjo nabave, ki ves dan kliče prevoznike."],["Opredelitev","Problem zapišemo v enem stavku.","»Vodja nabave ne ve, kje je pošiljka, in izgubi čas s klici.«"],["Ideje","Zberemo čim več možnih rešitev, brez kritike.","Aplikacija, SMS obvestila, e-pošta, javna stran za sledenje."],["Prototip","Najboljšo idejo hitro in poceni prikažemo.","Klikljiv prototip v Figmi."],["Test","Prototip preizkusimo z uporabniki in se učimo.","Test s tremi uporabniki, popravki iskanja."]],cur=0;
+  function draw(){
+    e.innerHTML=wHead("Pet faz · klikni fazo")+'<div class="dtc">'+P.map(function(p,k){return '<button class="dtn'+(k===cur?' on':'')+'" data-k="'+k+'"><b>'+(k+1)+'</b>'+p[0]+'</button>'+(k<4?'<span class="arr">→</span>':'');}).join("")+'<span class="loop">↺ po testu se pogosto vrnemo na začetek</span></div><div class="dtd"><b>'+(cur+1)+' '+P[cur][0]+'</b><p>'+P[cur][1]+'</p><p class="small">SledimPaket: '+P[cur][2]+'</p></div>';}
+  e.addEventListener("click",function(ev){var t=ev.target.closest("[data-k]");if(t){cur=+t.dataset.k;draw();}});
+  draw();
+};
+
+W.triangle=function(e){
+  var S=50,T=50,C=50,lock="T",cur="S";
+  function draw(){
+    var cx=150,cy=118,k=function(v){return 40+v*0.9;};
+    var pS=[cx,cy-k(S)],pT=[cx-k(T)*0.87,cy+k(T)*0.5],pC=[cx+k(C)*0.87,cy+k(C)*0.5];
+    var poly=[pS,pT,pC].map(function(p){return p.join(",");}).join(" ");
+    var msg=cur==="S"&&S>50?(lock==="T"?"Več funkcij ob fiksnem roku → več stroškov (več ljudi).":"Več funkcij ob fiksnem proračunu → več časa."):cur==="S"&&S<50?(lock==="T"?"Manj funkcij (MoSCoW: najprej Must) → nižji stroški.":"Manj funkcij → krajši čas."):cur==="T"&&T<50?"Krajši rok → manjši obseg ali več ljudi (stroški).":cur==="C"&&C<50?"Manjši proračun → manjši obseg ali daljši čas.":"Spremeni eno stranico in poglej, kaj se zgodi z drugima.";
+    e.innerHTML=wHead("Obseg · čas · stroški")+'<div class="tri"><svg viewBox="0 0 300 250" role="img" aria-label="Projektni trikotnik"><polygon points="'+poly+'" class="tp"/><text x="'+pS[0]+'" y="'+(pS[1]-8)+'" text-anchor="middle">Obseg</text><text x="'+(pT[0]-4)+'" y="'+(pT[1]+18)+'" text-anchor="middle">Čas</text><text x="'+(pC[0]+4)+'" y="'+(pC[1]+18)+'" text-anchor="middle">Stroški</text><text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" class="tq">kakovost</text></svg><div class="tctl">'+
+    '<label>Obseg <input type="range" min="10" max="90" value="'+S+'" data-v="S"></label><label>Čas <input type="range" min="10" max="90" value="'+T+'" data-v="T" '+(lock==="T"?"disabled":"")+'></label><label>Stroški <input type="range" min="10" max="90" value="'+C+'" data-v="C" '+(lock==="C"?"disabled":"")+'></label>'+
+    '<div class="seg"><button data-l="T" class="'+(lock==="T"?"on":"")+'">Rok je fiksen</button><button data-l="C" class="'+(lock==="C"?"on":"")+'">Proračun je fiksen</button></div><p class="tmsg">'+msg+'</p></div></div>';}
+  function bal(){ /* S ~ (T+C)/2 */
+    if(cur==="S"){if(lock==="T")C=Math.max(10,Math.min(90,2*S-T));else T=Math.max(10,Math.min(90,2*S-C));}
+    else{S=Math.max(10,Math.min(90,Math.round((T+C)/2)));}
+  }
+  e.addEventListener("input",function(ev){var v=ev.target.dataset.v;if(!v)return;cur=v;if(v==="S")S=+ev.target.value;if(v==="T")T=+ev.target.value;if(v==="C")C=+ev.target.value;bal();draw();var x=e.querySelector('[data-v="'+v+'"]');if(x)x.focus();});
+  e.addEventListener("click",function(ev){var t=ev.target.closest("[data-l]");if(t){lock=t.dataset.l;S=T=C=50;cur="S";draw();}});
+  draw();
+};
+
+function level(s){return s>=10?["visoko","hi"]:s>=5?["srednje","mid"]:["nizko","lo"];}
+W.riskmatrix=function(e){
+  var R=[[1,"Uporabniki aplikacije ne bodo uporabljali",3,5,"Test s 5 uporabniki pred razvojem"],[2,"Razvoj prototipa zamuja",4,3,"Manjši MVP, tedenski sprinti"],[3,"Kršitev GDPR pri osebnih podatkih",2,5,"Hranimo le nujne podatke, privolitev"],[4,"Izpad strežnika",2,4,"Varnostne kopije, nadzor delovanja"],[5,"Razvijalec zapusti projekt",1,4,"Dokumentacija kode in odločitev"]],sel=null;
+  function draw(){
+    var g="";for(var v=5;v>=1;v--){g+='<span class="ax">'+v+'</span>';for(var i=1;i<=5;i++){var s=v*i,l=level(s),here=R.filter(function(r){return r[2]===v&&r[3]===i;});g+='<button class="mc '+l[1]+(sel&&sel[0]===v&&sel[1]===i?' on':'')+'" data-v="'+v+'" data-i="'+i+'"><em>'+s+'</em>'+here.map(function(r){return '<b>'+r[0]+'</b>';}).join("")+'</button>';}}
+    g+='<span></span>'+[1,2,3,4,5].map(function(i){return '<span class="ax">'+i+'</span>';}).join("");
+    var info=sel?(function(){var s=sel[0]*sel[1],l=level(s),here=R.filter(function(r){return r[2]===sel[0]&&r[3]===sel[1];});return '<p><b>V = '+sel[0]+', I = '+sel[1]+' → ocena '+sel[0]+' × '+sel[1]+' = '+s+'</b> · <span class="lv '+l[1]+'">'+l[0]+'</span></p>'+here.map(function(r){return '<p class="small">Tveganje '+r[0]+': '+r[1]+'. <b>Ukrep:</b> '+r[4]+'</p>';}).join("");})():'<p class="small">Klikni polje matrike. Številke v krogih so tveganja SledimPaket.</p>';
+    e.innerHTML=wHead("Verjetnost (navpično) × vpliv (vodoravno)")+'<div class="rmx">'+g+'</div><div class="rinfo">'+info+'</div><div class="tblwrap"><table><thead><tr><th>#</th><th>Tveganje</th><th>V</th><th>I</th><th>V × I</th><th>Raven</th></tr></thead><tbody>'+R.slice().sort(function(a,b){return b[2]*b[3]-a[2]*a[3];}).map(function(r){var s=r[2]*r[3],l=level(s);return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td><b>'+s+'</b></td><td><span class="lv '+l[1]+'">'+l[0]+'</span></td></tr>';}).join("")+'</tbody></table></div>';}
+  e.addEventListener("click",function(ev){var t=ev.target.closest(".mc");if(t){sel=[+t.dataset.v,+t.dataset.i];draw();}});
+  draw();
+};
+
+W.weighted=function(e){
+  var O=[["Figma",[5,4,2]],["Glide",[4,3,4]],["Power Apps",[3,5,5]]],K=["Hitrost","Cena","Nadgradnja"],w=[40,30,30];
+  function draw(){
+    var tot=O.map(function(o){return o[1].reduce(function(s,v,i){return s+v*w[i]/100;},0);}),mx=Math.max.apply(null,tot);
+    e.innerHTML=wHead("Izbira orodja za prototip")+'<div class="wts">'+K.map(function(k,i){return '<label>'+k+' <b>'+w[i]+' %</b><input type="range" min="0" max="100" step="5" value="'+w[i]+'" data-i="'+i+'"></label>';}).join("")+'</div><div class="seg"><button data-p="0">Gradivo 40/30/30</button><button data-p="1">Hitrost 70 %</button></div>'+
+    '<div class="wres">'+O.map(function(o,j){return '<div class="wrow'+(Math.abs(tot[j]-mx)<1e-9?' win':'')+'"><b>'+o[0]+'</b><span class="calc">'+o[1].map(function(v,i){return v+' × '+nf(w[i]/100,2);}).join(" + ")+'</span><div class="meter"><span style="width:'+(tot[j]/5*100)+'%"></span></div><b class="tot">'+nf(tot[j],2)+'</b></div>';}).join("")+'</div><p class="small">Vsota uteži je vedno 100 %. Ko premakneš eno, se drugi dve prilagodita.</p>';}
+  e.addEventListener("input",function(ev){var i=ev.target.dataset.i;if(i==null)return;i=+i;var v=+ev.target.value,rest=100-v,o=[0,1,2].filter(function(x){return x!==i;}),s=w[o[0]]+w[o[1]];
+    w[i]=v;if(s===0){w[o[0]]=Math.round(rest/2/5)*5;w[o[1]]=rest-w[o[0]];}else{w[o[0]]=Math.round(rest*w[o[0]]/s/5)*5;w[o[1]]=rest-w[o[0]];}draw();e.querySelector('[data-i="'+i+'"]').focus();});
+  e.addEventListener("click",function(ev){var t=ev.target.closest("[data-p]");if(t){w=t.dataset.p==="1"?[70,15,15]:[40,30,30];draw();}});
+  draw();
+};
+
+W.kpi=function(e){
+  var F=[["v","Obiskovalci strani za registracijo",1000],["r","Registrirani",80],["a","Po 30 dneh še aktivni",36],["d","Povprečno dnevno aktivnih",120],["m","Mesečno aktivnih",400],["p","Promotorji (9–10)",25],["s","Pasivni (7–8)",15],["k","Kritiki (0–6)",10]];
+  e.innerHTML=wHead("KPI kalkulator")+'<div class="est two">'+F.map(function(f){return '<label><span>'+f[1]+'</span><input type="number" min="0" value="'+f[2]+'" data-f="'+f[0]+'"></label>';}).join("")+'</div><div class="kout"></div>';
+  function upd(){var g={};qsa("[data-f]",e).forEach(function(x){g[x.dataset.f]=+x.value||0;});var n=g.p+g.s+g.k,pp=n?g.p/n*100:0,kk=n?g.k/n*100:0;
+    var c=g.v?g.r/g.v*100:0,re=g.r?g.a/g.r*100:0,dm=g.m?g.d/g.m*100:0,nps=pp-kk;
+    e.querySelector(".kout").innerHTML='<div class="kgrid"><div><span>Konverzija</span><b>'+nf(c,1)+' %</b><em>'+nf(g.r)+' ÷ '+nf(g.v)+' × 100 %</em></div><div><span>Retencija</span><b>'+nf(re,1)+' %</b><em>'+nf(g.a)+' ÷ '+nf(g.r)+' × 100 %</em></div><div><span>DAU/MAU</span><b>'+nf(dm,1)+' %</b><em>'+nf(g.d)+' ÷ '+nf(g.m)+' × 100 %</em></div><div><span>NPS</span><b>'+(nps>0?"+":"")+nf(nps,1)+'</b><em>'+nf(pp,1)+' % − '+nf(kk,1)+' % (od '+n+')</em></div></div>';}
+  e.addEventListener("input",upd);upd();
+};
+
+/* ================= GENERATORJI RAČUNSKIH NALOG ================= */
+var CTX=["aplikacijo za naročanje šolske malice","aplikacijo za rezervacijo športnih igrišč","spletno trgovino lokalne kmetije","aplikacijo za sledenje pošiljk","aplikacijo za izposojo šolskih prenosnikov","aplikacijo za naročanje pri frizerju"];
+var ANAMES=["Analiza zahtev","Persona in uporabniški tok","Wireframe","Uporabniške zgodbe","Klikljiv prototip","Testni scenariji","Ocena stroškov","Test uporabnosti","Popravki","Predstavitev produkta"];
+var LETTERS="ABCDEFGH";
+function inp(id,w,ph){return '<input class="ans'+(w?' '+w:'')+'" data-f="'+id+'" inputmode="decimal" autocomplete="off"'+(ph?' placeholder="'+ph+'"':'')+'>';}
+function sel(id,opts){return '<select class="ans" data-f="'+id+'"><option value="">izberi …</option>'+opts.map(function(o){return '<option>'+esc(o)+'</option>';}).join("")+'</select>';}
+function letters(s){return String(s||"").toUpperCase().replace(/[^A-H]/g,"");}
+
+var GEN=[
+{id:"gantt",t:"Gantogram",d:"Začetki, konci, kritična pot, rezerve, strošek in risanje – kot naloga 6.",pts:15,les:"gantt",make:function(){
+  var A,r,tries=0;
+  do{
+    tries++;var n=pick([6,7,7]),names=ANAMES.slice(0,8);
+    A=[];for(var i=0;i<n;i++){
+      var p=[];if(i>0){var cand=[];for(var j=Math.max(0,i-3);j<i;j++)cand.push(LETTERS[j]);p=shuffle(cand).slice(0,(i>1&&Math.random()<.4)?2:1).sort();}
+      A.push({n:LETTERS[i],t:"",d:ri(1,5),p:p});}
+    /* imena: smiselno zaporedje */
+    var nm=n===6?["Raziskava uporabnikov","Uporabniške zgodbe","Wireframe","Klikljiv prototip","Ocena stroškov","Test uporabnosti"]:["Analiza zahtev","Persona in uporabniški tok","Wireframe","Klikljiv prototip","Testni scenariji","Test uporabnosti","Popravki"];
+    A.forEach(function(a,i){a.t=nm[i];});
+    r=ganttCalc(A);
+    var crit=A.filter(function(a){return a.cr;}).length,nonc=A.filter(function(a){return a.fl>0;});
+  }while((crit!==r.path.length||nonc.length<2||r.T<9)&&tries<300);
+  var rate=pick([20,25,30]),ask=shuffle(A.filter(function(a){return a.fl>0;})).slice(0,2).sort(function(x,y){return x.n<y.n?-1:1;});
+  var ctx=pick(CTX);
+  var q='<p>Razvijaš '+ctx+'. Razvijalec in tester delata <b>8 ur na dan</b>, urna postavka je <b>'+rate+' €</b>.</p><div class="tblwrap"><table><thead><tr><th>Aktivnost</th><th>Opis</th><th>Trajanje (dni)</th><th>Predhodnik</th></tr></thead><tbody>'+A.map(function(a){return '<tr><td><b>'+a.n+'</b></td><td>'+a.t+'</td><td>'+a.d+'</td><td>'+(a.p.join(", ")||"–")+'</td></tr>';}).join("")+'</tbody></table></div>'+
+   '<p><b>a)</b> Začetek in konec vsake aktivnosti. <span class="pt">4 t</span></p><div class="tblwrap"><table class="atbl"><thead><tr><th>Akt.</th><th>Začetek</th><th>Konec</th></tr></thead><tbody>'+A.map(function(a){return '<tr><td><b>'+a.n+'</b></td><td>'+inp("es"+a.n,"s")+'</td><td>'+inp("ef"+a.n,"s")+'</td></tr>';}).join("")+'</tbody></table></div>'+
+   '<p><b>b)</b> Trajanje projekta '+inp("T","s")+' dni, kritična pot '+inp("path","m","npr. A-C-D")+' <span class="pt">3 t</span></p>'+
+   '<p><b>c)</b> Rezerva '+ask[0].n+' '+inp("fl0","s")+' dni, rezerva '+ask[1].n+' '+inp("fl1","s")+' dni <span class="pt">3 t</span></p>'+
+   '<p><b>d)</b> Strošek dela '+inp("cost","m")+' € <span class="pt">2 t</span></p>'+
+   '<p><b>e)</b> Nariši gantogram: klikni polje enkrat = aktivnost, dvakrat = kritična pot, trikrat = prazno. <span class="pt">3 t</span></p>'+drawGrid(A,r.T);
+  var f=[];A.forEach(function(a){f.push({id:"es"+a.n,ans:a.es},{id:"ef"+a.n,ans:a.ef});});
+  f.push({id:"T",ans:r.T},{id:"path",ans:r.path.join(""),kind:"let"},{id:"fl0",ans:ask[0].fl},{id:"fl1",ans:ask[1].fl},{id:"cost",ans:r.work*8*rate});
+  return {q:q,f:f,A:A,T:r.T,
+   grade:function(ok,box,vals){
+     var wrongRows=A.filter(function(a){return !(ok["es"+a.n]&&ok["ef"+a.n]);}).length;
+     var g=readGrid(box,A),pos=g.every(function(x){return x.pos;}),mark=g.every(function(x){return x.mark;});
+     var costPart=ok.cost?2:(pnum(vals.cost)===r.T*8*rate?1:0);
+     return [["a) začetki in konci",Math.max(0,4-wrongRows),4],["b) trajanje",ok.T?2:0,2],["b) kritična pot",ok.path?1:0,1],["c) rezervi",(ok.fl0?1.5:0)+(ok.fl1?1.5:0),3],["d) strošek",costPart,2],["e) gantogram",pos?(mark?3:2):0,3]];},
+   sol:'<ol><li>Začetek = največji konec predhodnikov, konec = začetek + trajanje:</li></ol>'+ganttTable(A)+
+    '<ol start="2"><li>Projekt traja <b>'+r.T+' dni</b> (največji konec). Kritična pot: <b>'+r.path.join(" → ")+'</b> = '+r.path.map(function(n){return A.filter(function(a){return a.n===n;})[0].d;}).join(" + ")+' = '+r.T+'.</li>'+
+    ask.map(function(a){var succ=A.filter(function(s){return s.p.indexOf(a.n)>=0;});return '<li>Rezerva '+a.n+': '+(succ.length?'naslednik'+(succ.length>1?'i':'')+' '+succ.map(function(s){return s.n+' (najkasnejši začetek '+s.ls+')';}).join(", ")+' → '+a.n+' se mora končati do '+a.lf+'. dne':'nima naslednika, končati se mora do '+r.T+'. dne')+', najkasnejši začetek '+a.lf+' − '+a.d+' = '+a.ls+', rezerva '+a.ls+' − '+a.es+' = <b>'+a.fl+' '+pl(a.fl,["dan","dneva","dnevi","dni"])+'</b>.</li>';}).join("")+
+    '<li>Delovni dnevi: '+A.map(function(a){return a.d;}).join(" + ")+' = '+r.work+'. Strošek = '+r.work+' × 8 h × '+rate+' €/h = <b>'+eur(r.work*8*rate)+'</b>.'+(r.work!==r.T?' (Ne '+r.T+' × 8 × '+rate+' – to je trajanje projekta, ne delovni dnevi.)':'')+'</li></ol>'+ganttChart(A,r.T)};
+}},
+{id:"tveg",t:"Tveganja",d:"Verjetnost × vpliv, raven, vrstni red in ukrep – kot naloga 7.",pts:8,les:"tveg",make:function(){
+  var P=[["Šola ne odobri uporabe osebnih podatkov učencev","Hranimo le nujne podatke in pridobimo privolitev"],["Kuhinja ne vnaša jedilnika pravočasno","Preprost vnos jedilnika in tedenski opomnik kuhinji"],["Prototip ni končan do roka","Manjši MVP, tedenski sprinti, sprotno spremljanje napredka"],["Uporabniki aplikacije ne bodo uporabljali","Test s 5 uporabniki pred razvojem"],["Izpad strežnika","Varnostne kopije in nadzor delovanja"],["Razvijalec zapusti projekt","Dokumentacija kode in odločitev"],["Naročnik med projektom spremeni zahteve","Kratke iteracije in tedenski pregled prirastka z naročnikom"],["Integracija s plačilnim sistemom ne deluje","Testni primer integracije že v prvem sprintu"]];
+  var R,ok;do{R=shuffle(P.slice()).slice(0,3).map(function(p){return {t:p[0],u:p[1],v:ri(1,5),i:ri(1,5)};});R.forEach(function(x){x.s=x.v*x.i;});
+    var ss=R.map(function(x){return x.s;});ok=ss[0]!==ss[1]&&ss[1]!==ss[2]&&ss[0]!==ss[2]&&Math.max.apply(null,ss)>=8;}while(!ok);
+  var ord=R.map(function(x,k){return k;}).sort(function(a,b){return R[b].s-R[a].s;}),top=R[ord[0]];
+  var uk=shuffle([top.u].concat(shuffle(P.filter(function(p){return p[1]!==top.u;})).slice(0,2).map(function(p){return p[1];})));
+  var q='<p>Za vsako tveganje izračunaj oceno (verjetnost × vpliv) in določi raven (nizko 1–4, srednje 5–9, visoko 10–25). Tveganja razvrsti in za najvišje izberi ukrep.</p><div class="tblwrap"><table><thead><tr><th>Tveganje</th><th>V</th><th>I</th><th>Ocena</th><th>Raven</th></tr></thead><tbody>'+R.map(function(x,k){return '<tr><td>R'+(k+1)+' '+x.t+'</td><td>'+x.v+'</td><td>'+x.i+'</td><td>'+inp("s"+k,"s")+'</td><td>'+sel("l"+k,["nizko","srednje","visoko"])+'</td></tr>';}).join("")+'</tbody></table></div><p>Vrstni red (od najvišjega) '+inp("ord","m","npr. R2 R1 R3")+' <span class="pt">1 t</span></p><p>Ukrep za najvišje tveganje '+sel("uk",uk)+' <span class="pt">2 t</span></p>';
+  var f=[];R.forEach(function(x,k){f.push({id:"s"+k,ans:x.s},{id:"l"+k,ans:level(x.s)[0],kind:"sel"});});
+  f.push({id:"ord",ans:ord.map(function(k){return k+1;}).join(""),kind:"dig"},{id:"uk",ans:top.u,kind:"sel"});
+  return {q:q,f:f,grade:function(ok){var s=[0,1,2].filter(function(k){return ok["s"+k];}).length,l=[0,1,2].filter(function(k){return ok["l"+k];}).length;
+    return [["ocene",s,3],["ravni",l===3?2:l===2?1:0,2],["vrstni red",ok.ord?1:0,1],["ukrep",ok.uk?2:0,2]];},
+   sol:'<ul>'+R.map(function(x,k){var l=level(x.s);return '<li>R'+(k+1)+': '+x.v+' × '+x.i+' = <b>'+x.s+'</b> → <span class="lv '+l[1]+'">'+l[0]+'</span></li>';}).join("")+'</ul><p>Vrstni red: <b>'+ord.map(function(k){return "R"+(k+1)+" ("+R[k].s+")";}).join(", ")+'</b>. Ukrep za R'+(ord[0]+1)+': <b>'+top.u+'</b>.</p>'};
+}},
+{id:"utez",t:"Uteženo točkovanje",d:"Izračun skupnih točk in izbira z utemeljitvijo – kot naloga 8.",pts:9,les:"utez",make:function(){
+  var CR=pick([["Cena","Enostavnost uporabe","Podpora"],["Hitrost izdelave","Cena","Možnost nadgradnje"],["Varnost","Cena","Hitrost"],["Cena","Zanesljivost","Rok dobave"]]),W=pick([[50,30,20],[40,30,30],[60,20,20],[40,40,20],[50,25,25],[30,50,20]]);
+  var who=pick(["Šola izbira orodje za aplikacijo.","Podjetje izbira ponudnika gostovanja.","Ekipa izbira orodje za prototip.","Občina izbira izvajalca spletne strani."]),nm=pick([["Orodje A","Orodje B","Orodje C"],["Ponudnik A","Ponudnik B","Ponudnik C"],["Možnost X","Možnost Y","Možnost Z"]]);
+  var O,T,best;do{O=nm.map(function(){return [ri(1,5),ri(1,5),ri(1,5)];});T=O.map(function(o){return Math.round(o.reduce(function(s,v,i){return s+v*W[i];},0))/100;});var srt=T.slice().sort(function(a,b){return b-a;});best=T.indexOf(srt[0]);var gap=srt[0]-srt[1];}while(gap<0.1);
+  var q='<p>'+who+' Kriteriji: '+CR.map(function(c,i){return c.toLowerCase()+' (utež '+W[i]+' %)';}).join(", ")+'. Izračunaj skupne točke in izberi.</p><div class="tblwrap"><table><thead><tr><th></th>'+CR.map(function(c,i){return '<th>'+c+' ('+W[i]+' %)</th>';}).join("")+'<th>Skupaj</th></tr></thead><tbody>'+O.map(function(o,j){return '<tr><td><b>'+nm[j]+'</b></td>'+o.map(function(v){return '<td>'+v+'</td>';}).join("")+'<td>'+inp("t"+j,"s")+'</td></tr>';}).join("")+'</tbody></table></div><p>Izbira '+sel("ch",nm)+' <span class="pt">3 t</span></p>';
+  var f=O.map(function(o,j){return {id:"t"+j,ans:T[j],tol:0.006};});f.push({id:"ch",ans:nm[best],kind:"sel"});
+  var top=W.indexOf(Math.max.apply(null,W));
+  return {q:q,f:f,grade:function(ok){return [["izračuni",[0,1,2].filter(function(j){return ok["t"+j];}).length*2,6],["izbira",ok.ch?3:0,3]];},
+   sol:'<ul>'+O.map(function(o,j){return '<li>'+nm[j]+': '+o.map(function(v,i){return v+' × '+nf(W[i]/100,2);}).join(" + ")+' = '+o.map(function(v,i){return nf(v*W[i]/100,2);}).join(" + ")+' = <b>'+nf(T[j],2)+'</b></li>';}).join("")+'</ul><p>Izberemo <b>'+nm[best]+'</b> ('+nf(T[best],2)+'), ker ima največ točk'+(O[best][top]===Math.max(O[0][top],O[1][top],O[2][top])?' in najbolje izpolni najpomembnejši kriterij – '+CR[top].toLowerCase():'')+'. Na kolokviju izbiro vedno utemelji s stavkom.</p>'};
+}},
+{id:"kpi",t:"Merjenje uspeha (KPI)",d:"Konverzija, retencija, NPS in kaj narediti v naslednjem sprintu – kot naloga 9.",pts:8,les:"kpi",make:function(){
+  var bad=pick(["Konverzija","Retencija","NPS"]),V,R,A,N,P,K,S;
+  do{V=ri(10,30)*100;var c=bad==="Konverzija"?ri(10,30)/10:ri(6,12);R=Math.round(V*c/100);var rt=bad==="Retencija"?ri(15,30):ri(45,70);A=Math.round(R*rt/100);
+    N=ri(5,10)*10;var p,k;if(bad==="NPS"){p=ri(15,30);k=p+ri(5,30);}else{p=ri(45,60);k=ri(8,p-25);}P=Math.round(N*p/100);K=Math.round(N*k/100);S=N-P-K;}while(S<0||A<1);
+  var conv=R/V*100,ret=A/R*100,nps=(P-K)/N*100;
+  var act={Konverzija:"preveril, zakaj obiskovalci ne dokončajo registracije (test uporabnosti obrazca), in jo skrajšal",Retencija:"preveril, zakaj uporabniki odnehajo (pogovor z uporabniki, test uporabnosti), in dodal funkcijo, ki jih vrne, npr. opomnik",NPS:"preveril, kaj kritike moti (anketa z odprtim vprašanjem, pogovor), in najprej popravil največjo težavo"}[bad];
+  var q='<p>Po prvem mesecu: stran za registracijo je obiskalo <b>'+nf(V)+'</b> ljudi, registriralo se jih je <b>'+nf(R)+'</b>. Po 30 dneh aplikacijo še uporablja <b>'+A+'</b> od teh '+R+'. Na anketo je odgovorilo <b>'+N+'</b> uporabnikov: '+P+' promotorjev, '+S+' pasivnih in '+K+' kritikov. <span class="small">Zaokroži na eno decimalko.</span></p>'+
+   '<p><b>a)</b> Konverzija '+inp("c","s")+' % <span class="pt">2 t</span></p><p><b>b)</b> Retencija po 30 dneh '+inp("r","s")+' % <span class="pt">2 t</span></p><p><b>c)</b> NPS '+inp("n","s")+' <span class="pt">2 t</span></p><p><b>d)</b> Najbolj zaskrbljujoč kazalnik '+sel("w",["Konverzija","Retencija","NPS"])+' <span class="pt">2 t</span></p>';
+  return {q:q,f:[{id:"c",ans:conv,tol:0.06},{id:"r",ans:ret,tol:0.06},{id:"n",ans:nps,tol:0.11},{id:"w",ans:bad,kind:"sel"}],
+   grade:function(ok){return [["a) konverzija",ok.c?2:0,2],["b) retencija",ok.r?2:0,2],["c) NPS",ok.n?2:0,2],["d) kazalnik",ok.w?2:0,2]];},
+   sol:'<ol type="a"><li>Konverzija = '+nf(R)+' ÷ '+nf(V)+' × 100 % = <b>'+nf(conv,1)+' %</b></li><li>Retencija = '+A+' ÷ '+R+' × 100 % = <b>'+nf(ret,1)+' %</b></li><li>Promotorji '+P+' ÷ '+N+' = '+nf(P/N*100,1)+' %, kritiki '+K+' ÷ '+N+' = '+nf(K/N*100,1)+' %. NPS = <b>'+(nps>0?"+":"")+nf(nps,1)+'</b> (pasivni štejejo v '+N+', a ne v razliko).</li><li>Najbolj zaskrbljujoča je <b>'+bad.toLowerCase()+'</b>. V naslednjem sprintu bi '+act+'. Na kolokviju sprejmejo tudi drug utemeljen odgovor.</li></ol>'};
+}},
+{id:"ocena",t:"Ocena stroškov",d:"Ure po nalogah × urna postavka + gostovanje in domena.",pts:4,les:"ocena",make:function(){
+  var T=shuffle([["Analiza in načrt produkta","S",ri(2,3)],["Prijava uporabnikov","L",ri(8,12)],["Nov zaslon s seznamom in filtrom","M",ri(4,6)],["Obvestila","L",ri(8,12)],["Novo polje v obrazcu","S",ri(2,3)],["Popravek barve gumba","XS",1],["Testiranje in popravki","M",ri(4,6)]]).slice(0,5),rate=pick([20,25,30,35]),host=ri(4,12)*10;
+  var h=T.reduce(function(s,t){return s+t[2];},0);
+  var q='<p>Ocene nalog:</p><ul>'+T.map(function(t){return '<li>'+t[0]+' ('+t[1]+', '+t[2]+' h)</li>';}).join("")+'</ul><p>Urna postavka je <b>'+rate+' €</b>, gostovanje za 12 mesecev in domena stane <b>'+host+' €</b>.</p><p>Skupaj ur '+inp("h","s")+' h <span class="pt">1 t</span></p><p>Strošek dela '+inp("w","m")+' € <span class="pt">2 t</span></p><p>Celotna ocena '+inp("t","m")+' € <span class="pt">1 t</span></p>';
+  return {q:q,f:[{id:"h",ans:h},{id:"w",ans:h*rate},{id:"t",ans:h*rate+host}],grade:function(ok){return [["ure",ok.h?1:0,1],["strošek dela",ok.w?2:0,2],["skupaj",ok.t?1:0,1]];},
+   sol:'<p>Ure: '+T.map(function(t){return t[2];}).join(" + ")+' = <b>'+h+' h</b>. Strošek dela: '+h+' × '+rate+' € = <b>'+eur(h*rate)+'</b>. Skupaj: '+eur(h*rate)+' + '+eur(host)+' = <b>'+eur(h*rate+host)+'</b>.</p>'};
+}},
+{id:"hitri",t:"DAU/MAU in prihranek",d:"Dva hitra izračuna: pogostost uporabe in prihranek AS-IS → TO-BE.",pts:4,les:"asis",make:function(){
+  var m=ri(20,80)*10,d=Math.round(m*ri(10,50)/100),q2=ri(4,15)*10,a=ri(8,20),b=ri(1,3),sv=q2*(a-b)/60;
+  var q='<p>Aplikacija ima povprečno <b>'+d+'</b> dnevno aktivnih in <b>'+m+'</b> mesečno aktivnih uporabnikov.</p><p><b>a)</b> DAU/MAU '+inp("dm","s")+' % <span class="pt">2 t</span></p><p>Mesečno je <b>'+q2+'</b> poizvedb. Danes (AS-IS) vsaka traja <b>'+a+' min</b>, z aplikacijo (TO-BE) <b>'+b+' min</b>.</p><p><b>b)</b> Prihranek '+inp("sv","s")+' ur na mesec <span class="pt">2 t</span></p>';
+  return {q:q,f:[{id:"dm",ans:d/m*100,tol:0.06},{id:"sv",ans:sv,tol:0.06}],grade:function(ok){return [["a) DAU/MAU",ok.dm?2:0,2],["b) prihranek",ok.sv?2:0,2]];},
+   sol:'<p>a) '+d+' ÷ '+m+' × 100 % = <b>'+nf(d/m*100,1)+' %</b></p><p>b) '+q2+' × ('+a+' − '+b+') min = '+(q2*(a-b))+' min ÷ 60 = <b>'+nf(sv,1)+' h na mesec</b></p>'};
+}}
+];
+
+function drawGrid(A,T){
+  var h='<div class="dgrid" style="--n:'+T+'"><div class="dr dh"><b></b>';for(var d=1;d<=T;d++)h+='<span>'+d+'</span>';h+='</div>';
+  A.forEach(function(a){h+='<div class="dr" data-row="'+a.n+'"><b>'+a.n+'</b>';for(var d=0;d<T;d++)h+='<button class="dc" data-c="'+d+'" aria-label="'+a.n+' dan '+(d+1)+'"></button>';h+='</div>';});
+  return h+'</div><p class="small">Stolpec 1 pomeni 1. delovni dan (od 0 do 1).</p>';
+}
+function readGrid(box,A){
+  return A.map(function(a){var row=box.querySelector('[data-row="'+a.n+'"]');if(!row)return {pos:false,mark:false};
+    var cells=qsa(".dc",row),pos=true,mark=true;
+    cells.forEach(function(c,d){var s=+(c.dataset.s||0),inb=d>=a.es&&d<a.ef;if((s>0)!==inb)pos=false;if(inb&&((s===2)!==a.cr))mark=false;});
+    return {pos:pos,mark:mark};});
+}
+document.addEventListener("click",function(ev){var c=ev.target.closest(".dc");if(!c||c.closest(".locked"))return;var s=((+(c.dataset.s||0))+1)%3;c.dataset.s=s;});
+
+function checkTask(task,box){
+  var ok={},vals={};
+  task.f.forEach(function(f){var el=box.querySelector('[data-f="'+f.id+'"]');if(!el)return;var v=el.value;vals[f.id]=v;var good;
+    if(f.kind==="sel")good=v===f.ans;
+    else if(f.kind==="let")good=letters(v)===f.ans;
+    else if(f.kind==="dig")good=String(v).replace(/[^0-9]/g,"")===f.ans;
+    else{var x=pnum(v);good=x!==null&&Math.abs(x-f.ans)<=(f.tol||0.0001);}
+    ok[f.id]=good;el.classList.remove("good","bad");if(v!=="")el.classList.add(good?"good":"bad");else el.classList.add("bad");});
+  var rows=task.grade(ok,box,vals),got=0,max=0;rows.forEach(function(r){got+=r[1];max+=r[2];});
+  return {rows:rows,got:got,max:max};
+}
+function rowsHtml(res){return '<div class="score"><b>'+nf(res.got,1)+' / '+res.max+' t</b><ul>'+res.rows.map(function(r){return '<li class="'+(r[1]===r[2]?"okt":r[1]>0?"midt":"badt")+'">'+r[0]+': '+nf(r[1],1)+' / '+r[2]+'</li>';}).join("")+'</ul></div>';}
+
+/* ---------- Laboratorij ---------- */
+var labCur=null;
+function openLab(id){
+  var box=$("labBox");
+  if(!id){labCur=null;
+    box.innerHTML='<div class="vhead"><h2>Računske naloge</h2><p>Vsakič nove številke. Vpiši rezultat, preveri in poglej postopek. Del B prinese 40 točk – vse štiri naloge so tu.</p></div><div class="gens">'+GEN.map(function(g){var n=(ST.genDone&&ST.genDone[g.id])||0;return '<a class="gen" href="#lab-'+g.id+'"><b>'+g.t+'</b><span>'+g.d+'</span><em>'+(g.pts>=8?'na kolokviju '+g.pts+' t · ':'')+'rešeno '+n+'×</em></a>';}).join("")+'</div>';return;}
+  var g=GEN.filter(function(x){return x.id===id;})[0];if(!g){location.hash="#lab";return;}
+  var task=g.make();labCur=task;
+  box.innerHTML='<div class="vhead"><a class="backlink" href="#lab">← Vse naloge</a><h2>'+g.t+'</h2><p>'+g.d+' Snov: <a href="#l-'+g.les+'">lekcija</a>.</p></div><div class="task">'+task.q+'<div class="tbtns"><button class="btn" data-a="chk">Preveri</button><button class="btn ghost" data-a="sol">Pokaži postopek</button><button class="btn ghost" data-a="new">Nova naloga</button></div><div class="tres"></div><div class="tsol" hidden><h4>Postopek</h4>'+task.sol+'</div></div>';
+  box.querySelector(".tbtns").addEventListener("click",function(ev){var t=ev.target.closest("button");if(!t)return;var a=t.dataset.a;
+    if(a==="new"){openLab(id);window.scrollTo(0,0);return;}
+    if(a==="sol"){box.querySelector(".tsol").hidden=false;box.querySelector(".tsol").scrollIntoView({behavior:"smooth",block:"start"});return;}
+    if(a==="chk"){var res=checkTask(task,box);box.querySelector(".tres").innerHTML=rowsHtml(res);
+      if(res.got===res.max&&!task.awarded){task.awarded=1;ST.genDone=ST.genDone||{};ST.genDone[id]=(ST.genDone[id]||0)+1;ST.gen++;save();addXP(10);celebrate();}}
+  });
+}
+
+/* ---------- Generalka ---------- */
+var SIM=null,simTm=null;
+function openSim(){
+  var box=$("simBox");
+  if(SIM&&SIM.running){return;}
+  var best=ST.best!=null?ST.best+' t':'–';
+  box.innerHTML='<div class="vhead"><h2>Generalka</h2><p>Celoten kolokvij na čas: <b>90 minut, 100 točk</b>. Del A: 5 kratkih vprašanj (odgovor napišeš, nato oceniš po točkovniku). Del B: štiri računske naloge z novimi številkami (oceni se samo). Del C: esej (oceniš po točkovniku).</p></div><div class="simstart"><div><span>Najboljši rezultat</span><b>'+best+'</b></div><button class="btn big" data-a="go">Začni generalko</button></div>';
+  box.querySelector('[data-a="go"]').onclick=startSim;
+}
+function startSim(){
+  var box=$("simBox"),A=shuffle(OPEN.filter(function(o){return o.pts===4;})).slice(0,5),B=["gantt","tveg","utez","kpi"].map(function(id){return GEN.filter(function(g){return g.id===id;})[0].make();}),F=pick(FLOPS);
+  SIM={running:1,t0:Date.now(),A:A,B:B,F:F};
+  var h='<div class="simbar"><b id="simClock">90:00</b><span>Generalka</span><button class="btn sm" data-a="end">Oddaj</button></div>';
+  h+='<section class="spart"><h3>Del A – kratka vprašanja <span class="pt">20 t</span></h3>'+A.map(function(o,i){return '<div class="sq"><p><b>'+(i+1)+'.</b> '+o.q+' <span class="pt">4 t</span></p><textarea rows="3" data-oa="'+i+'"></textarea><div class="srub" data-ra="'+i+'"></div></div>';}).join("")+'</section>';
+  h+='<section class="spart"><h3>Del B – računske naloge <span class="pt">40 t</span></h3>'+B.map(function(t,i){return '<div class="sq simtask" data-b="'+i+'"><h4>'+(6+i)+'. '+["Gantogram (15 t)","Tveganja (8 t)","Uteženo točkovanje (9 t)","Merjenje uspeha (8 t)"][i]+'</h4>'+t.q+'<div class="tres"></div><div class="tsol" hidden><h4>Postopek</h4>'+t.sol+'</div></div>';}).join("")+'</section>';
+  h+='<section class="spart"><h3>Del C – esejsko vprašanje <span class="pt">40 t</span></h3><p>Zakaj IT produkti propadejo, čeprav imajo dovolj denarja in dobro tehnologijo? Odgovor utemelji na primeru <b>'+F.n+'</b>. Nato opiši, kako bi ta produkt razvijal ti, da bi neuspeh preprečil.</p><ul class="small"><li>problem in ciljni uporabnik;</li><li>vsaj trije vzroki, vsak povezan s pojmom s predavanj;</li><li>tvoj postopek po fazah design thinkinga;</li><li>en KPI, ki bi pravočasno opozoril;</li><li>cele povedi, povezano besedilo, ena do dve strani.</li></ul><textarea rows="14" id="simEssay"></textarea><p class="small" id="simWc">0 besed</p><div id="simRubC"></div></section><div class="simfoot"><button class="btn big" data-a="end">Oddaj kolokvij</button></div><div id="simResult"></div>';
+  box.innerHTML=h;window.scrollTo(0,0);
+  $("simEssay").addEventListener("input",function(){var n=(this.value.trim().match(/\S+/g)||[]).length;$("simWc").textContent=n+" "+pl(n,["beseda","besedi","besede","besed"])+(n<350?" · ena stran je približno 350–450 besed":"");});
+  qsa('[data-a="end"]',box).forEach(function(b){b.onclick=function(){if(!SIM.done)endSim();};});
+  clearInterval(simTm);simTm=setInterval(tickSim,1000);tickSim();
+}
+function tickSim(){if(!SIM||SIM.done)return;var left=90*60-Math.floor((Date.now()-SIM.t0)/1000);if(left<=0){endSim();return;}var c=$("simClock");if(c){c.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");c.classList.toggle("late",left<600);}}
+var ESSAYRUB=[["Problem in ciljni uporabnik jasno opisana",6],["1. vzrok, pravilno povezan s pojmom",4],["2. vzrok, pravilno povezan s pojmom",4],["3. vzrok, pravilno povezan s pojmom",4],["Ločil sem napake izvedbe (verifikacija) od napačne potrebe (validacija)",4],["Konkretni koraki po vseh petih fazah design thinkinga",10],["Ustrezen KPI z utemeljitvijo, zakaj bi pravočasno opozoril",4],["Uvod, jedro, zaključek; pravilni strokovni izrazi",4]];
+function endSim(){
+  SIM.done=1;SIM.running=0;clearInterval(simTm);var box=$("simBox");box.classList.add("simdone");
+  qsa(".simbar .btn, .simfoot",box).forEach(function(x){x.remove();});
+  var bGot=0;SIM.B.forEach(function(t,i){var el=box.querySelector('[data-b="'+i+'"]'),res=checkTask(t,el);bGot+=res.got;el.querySelector(".tres").innerHTML=rowsHtml(res);el.querySelector(".tsol").hidden=false;el.classList.add("locked");qsa("input,select",el).forEach(function(x){x.disabled=true;});});
+  SIM.bGot=bGot;
+  SIM.A.forEach(function(o,i){box.querySelector('[data-ra="'+i+'"]').innerHTML='<div class="model"><b>Vzorčni odgovor:</b> '+o.a+'</div><p class="small">Oceni se po točkovniku:</p>'+o.r.map(function(r,k){return '<label class="ck"><input type="checkbox" data-sa="'+r[1]+'"> '+r[0]+' <em>'+r[1]+' t</em></label>';}).join("");});
+  $("simRubC").innerHTML='<div class="model"><b>Točkovnik eseja.</b> Za pomoč poglej <a href="#l-esej">lekcijo o eseju</a> in načrt za '+SIM.F.n+'.</div>'+ESSAYRUB.map(function(r){return '<label class="ck"><input type="checkbox" data-sc="'+r[1]+'"> '+r[0]+' <em>'+r[1]+' t</em></label>';}).join("");
+  box.addEventListener("change",paintSim);paintSim();
+  $("simResult").scrollIntoView({behavior:"smooth"});
+}
+function paintSim(){
+  var box=$("simBox"),a=0,c=0;qsa("[data-sa]:checked",box).forEach(function(x){a+=+x.dataset.sa;});qsa("[data-sc]:checked",box).forEach(function(x){c+=+x.dataset.sc;});
+  var tot=Math.round((a+SIM.bGot+c)*10)/10,gr=tot>=90?"odlično (10)":tot>=80?"prav dobro (9)":tot>=70?"prav dobro (8)":tot>=60?"dobro (7)":tot>=50?"zadostno (6)":"nezadostno";
+  if(ST.best==null||tot>ST.best){ST.best=tot;save();}
+  var r=$("simResult");r.innerHTML='<div class="simres '+(tot>=50?"pos":"neg")+'"><b>'+nf(tot,1)+' / 100</b><span>'+gr+'</span><div class="exbar"><div class="xa" style="flex:'+Math.max(a,0.01)+'">A '+a+'</div><div class="xb" style="flex:'+Math.max(SIM.bGot,0.01)+'">B '+nf(SIM.bGot,1)+'</div><div class="xc" style="flex:'+Math.max(c,0.01)+'">C '+c+'</div><div class="xn" style="flex:'+Math.max(100-tot,0.01)+'"></div></div><p class="small">Del B je ocenjen samodejno. Dela A in C oceni sam s kljukicami zgoraj – rezultat se sproti posodablja.</p><button class="btn" data-a="again">Nova generalka</button></div>';
+  r.querySelector('[data-a="again"]').onclick=function(){SIM=null;box.classList.remove("simdone");box.removeEventListener("change",paintSim);openSim();window.scrollTo(0,0);};
+  if(tot>=50&&!SIM.cel){SIM.cel=1;celebrate();}
+}
+
+qsa("[data-xp]").forEach(function(x){x.textContent=ST.xp;});
+route();
+})();
+</script>
+</body>
+</html>
